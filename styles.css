@@ -2228,10 +2228,9 @@ select:focus-visible {
 
 .home-cover img {
   height: 560px;
-  object-fit: contain;
-  object-position: center;
-  background: #fdfbf8;
-  image-rendering: pixelated;
+  object-fit: cover;
+  object-position: center 30%;
+  filter: brightness(0.58) saturate(0.92) contrast(1.05);
 }
 
 @media (max-width: 700px) {
