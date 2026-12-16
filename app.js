@@ -3214,6 +3214,44 @@ function resolveAnimSubscripts(e, env) {
   return out;
 }
 
+function resolveAnimDeref(e, env) {
+  return String(e).replace(/(\*+)\s*([A-Za-z_]\w*)/g, (whole, stars, name) => {
+    let cur = env ? env[name] : undefined;
+    for (let s = 0; s < stars.length; s++) {
+      if (typeof cur !== 'string' || cur[0] !== '&') return '__BAD__';
+      const rest = cur.slice(1);
+      const nm = rest.match(/^[A-Za-z_]\w*/);
+      if (!nm) return '__BAD__';
+      let val = env ? env[nm[0]] : undefined;
+      const idxM = rest.match(/\[(\d+)\]/);
+      if (idxM && Array.isArray(val)) val = val[Number(idxM[1])];
+      cur = val;
+    }
+    if (typeof cur === 'number') return `(${cur})`;
+    if (typeof cur === 'string') return `(${JSON.stringify(cur)})`;
+    return '__BAD__';
+  });
+}
+
+function ptrRefOfName(name, env) {
+  const v = env ? env[name] : undefined;
+  if (Array.isArray(v)) return { base: name, idx: 0 };
+  if (typeof v === 'string') {
+    const m = v.match(/^&([A-Za-z_]\w*)(?:\[(\d+)\])?$/);
+    if (m) return { base: m[1], idx: m[2] !== undefined ? Number(m[2]) : 0 };
+  }
+  return null;
+}
+
+function resolveAnimPtrSub(e, env) {
+  return String(e).replace(/([A-Za-z_]\w*)\s*-\s*([A-Za-z_]\w*)/g, (whole, a, b) => {
+    const ra = ptrRefOfName(a, env);
+    const rb = ptrRefOfName(b, env);
+    if (ra && rb && ra.base === rb.base) return `(${ra.idx - rb.idx})`;
+    return whole;
+  });
+}
+
 function parseAnimInit(text, env) {
   const t = String(text || '').trim();
   if (t.startsWith('{') && t.endsWith('}')) {
@@ -3241,7 +3279,32 @@ function evalAnimExpr(expr, env) {
   if (/^"((?:[^"\\]|\\.)*)"$/.test(e)) {
     return e.slice(1, -1).replace(/\\n/g, '\n').replace(/\\"/g, '"');
   }
+  e = e.replace(/\(\s*(?:int|float|double|char|long|short|unsigned)\s*\)\s*/g, '');
   e = resolveAnimSubscripts(e, env);
+  e = resolveAnimDeref(e, env);
+  e = resolveAnimPtrSub(e, env);
+  {
+    const bareStr = e.match(/^\(?"((?:[^"\\]|\\.)*)"\)?$/);
+    if (bareStr) return bareStr[1].replace(/\\n/g, '\n').replace(/\\"/g, '"');
+    const callM = e.match(/^([A-Za-z_]\w*)\s*\(([\s\S]*)\)$/);
+    if (callM && env) {
+      let fnName = callM[1];
+      const pv = env[fnName];
+      if (typeof pv === 'string' && pv[0] === '&') fnName = pv.slice(1);
+      const fn = env[`__fn_${fnName}`];
+      if (fn) {
+        const argTexts = callM[2].trim() ? splitTopLevel(callM[2], ',') : [];
+        const local = { ...env };
+        fn.params.forEach((pn, ai) => {
+          const av = ai < argTexts.length ? evalAnimExpr(argTexts[ai], env) : null;
+          if (av !== null) local[pn] = av;
+        });
+        const rv = evalAnimExpr(fn.ret, local);
+        if (rv !== null) return rv;
+      }
+    }
+  }
+  e = e.replace(/\btrue\b/g, '1').replace(/\bfalse\b/g, '0');
   if (/^[A-Za-z_]\w*$/.test(e)) {
     const lone = env ? env[e] : undefined;
     if (typeof lone === 'string') return lone;
@@ -3289,7 +3352,7 @@ function renderAnimPrintf(code, env) {
   let text = m[1].replace(/\\n/g, ' ').replace(/\\t/g, '  ').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
   const args = m[2] ? splitTopLevel(m[2], ',') : [];
   let ai = 0;
-  text = text.replace(/%[-+0-9.]*[dfics]/g, (spec) => {
+  text = text.replace(/%[-+0-9.]*[dficsp]/g, (spec) => {
     if (ai >= args.length) return spec;
     const raw = args[ai++];
     const val = evalAnimExpr(raw, env);
@@ -3303,6 +3366,13 @@ function renderAnimPrintf(code, env) {
     if (kind === 'c') {
       if (val === null) return raw;
       return typeof val === 'string' ? val : String.fromCharCode(Number(val));
+    }
+    if (kind === 'p') {
+      const rt = raw.trim();
+      const ev = env ? env[rt] : undefined;
+      if (typeof ev === 'string' && ev[0] === '&') return ev;
+      if (/^[A-Za-z_]\w*$/.test(rt)) return `&${rt}`;
+      return val === null ? raw : String(val);
     }
     if (kind === 's') return val === null ? raw.replace(/^"|"$/g, '') : String(val);
     return spec;
@@ -3326,7 +3396,10 @@ function applyAnimAssignment(text, env, isDecl) {
     const old = env[name];
     if (typeof old !== 'number') return null;
     env[name] = old + op;
-    return { chips: [`${name} = ${fmtAnimVal(env[name])}`], bits: [`${name}${inc[1] && inc[1].match(/^[A-Za-z]/) ? inc[1] : inc[2] === '++' ? '++' : '--'} menaikkan/menurunkan ${name}: ${fmtAnimVal(old)} → ${fmtAnimVal(env[name])}`] };
+    const sym = op > 0 ? '++' : '--';
+    const verb = op > 0 ? 'menaikkan' : 'menurunkan';
+    const longForm = op > 0 ? `${name} = ${name} + 1` : `${name} = ${name} - 1`;
+    return { chips: [`${name} = ${fmtAnimVal(env[name])}`], bits: [`${name}${sym} ${verb} ${name} dari ${fmtAnimVal(old)} menjadi ${fmtAnimVal(env[name])} — bentuk panjangnya adalah ${longForm}, jadi nilai ${name} sekarang ${fmtAnimVal(env[name])}`] };
   }
   const comp = clean.match(/^([A-Za-z_]\w*)\s*(\+=|-=|\*=|\/=|%=)\s*(.+)$/);
   if (comp) {
@@ -3336,12 +3409,15 @@ function applyAnimAssignment(text, env, isDecl) {
     const ops = { '+=': old + rhs, '-=': old - rhs, '*=': old * rhs, '/=': old / rhs, '%=': old % rhs };
     env[comp[1]] = ops[comp[2]];
     const verb = comp[2] === '+=' ? 'ditambahkan' : comp[2] === '-=' ? 'dikurangi' : 'diubah';
-    return { chips: [`${comp[1]} = ${fmtAnimVal(env[comp[1]])}`], bits: [`${comp[1]} ${comp[2]} ${fmtAnimVal(rhs)} — ${comp[1]} ${verb} menjadi ${fmtAnimVal(env[comp[1]])}`] };
+    const baseOp = comp[2][0];
+    return { chips: [`${comp[1]} = ${fmtAnimVal(env[comp[1]])}`], bits: [`${comp[1]} ${comp[2]} ${fmtAnimVal(rhs)} sama dengan ${comp[1]} = ${fmtAnimVal(old)} ${baseOp} ${fmtAnimVal(rhs)}, jadi ${comp[1]} ${verb} dari ${fmtAnimVal(old)} menjadi ${fmtAnimVal(env[comp[1]])}`] };
   }
   if (!clean.includes('=')) return null;
   const eqParts = splitTopLevel(clean.replace(/=/g, '\u0001'), '\u0001').map((p) => p.trim());
   if (eqParts.length < 2) return null;
   const rhsRaw = eqParts[eqParts.length - 1];
+  const rhsNameMatch = rhsRaw.match(/^[A-Za-z_]\w*$/);
+  const rhsSourceVal = rhsNameMatch ? env[rhsNameMatch[0]] : undefined;
   const value = evalAnimExpr(rhsRaw, env);
   const targets = eqParts.slice(0, -1);
   const chips = [];
@@ -3383,8 +3459,10 @@ function applyAnimAssignment(text, env, isDecl) {
     const old = env[varName];
     env[varName] = value === null ? rhsRaw.replace(/^"|"$/g, '') : value;
     chips.push(`${varName} = ${fmtAnimVal(env[varName])}`);
-    if (isDecl) bits.push(`${varName} menyimpan ${fmtAnimVal(env[varName])}`);
-    else if (old !== undefined) bits.push(`${varName} ditimpa: ${fmtAnimVal(old)} → ${fmtAnimVal(env[varName])}`);
+    if (rhsNameMatch && rhsNameMatch[0] !== varName && rhsSourceVal !== undefined) {
+      bits.push(`${varName} sekarang menyimpan ${fmtAnimVal(env[varName])} — salinan dari ${rhsNameMatch[0]} yang bernilai ${fmtAnimVal(rhsSourceVal)}, bukan tempat yang sama, jadi mengubah ${varName} nanti tidak mengubah ${rhsNameMatch[0]}`);
+    } else if (isDecl) bits.push(`${varName} menyimpan ${fmtAnimVal(env[varName])}`);
+    else if (old !== undefined) bits.push(`${varName} ditimpa: ${fmtAnimVal(old)} → ${fmtAnimVal(env[varName])}, nilai lama hilang karena ${varName} memakai lokasi memori yang sama`);
     else bits.push(`${varName} = ${fmtAnimVal(env[varName])}`);
   });
   return chips.length ? { chips, bits } : null;
@@ -3395,7 +3473,7 @@ function buildLessonSteps(ls) {
   const steps = [];
   (ls.code || []).forEach((raw, idx) => {
     const code = String(raw).trim();
-    if (!code || code === '{' || code === '}') return;
+    if (!code || code === '{' || code === '}' || code === '};' || /^"[^"]*",?$/.test(code)) return;
     const step = { codeIdx: idx, line: code, caption: '', values: [], chips: null };
 
     if (code.startsWith('//')) {
@@ -3408,7 +3486,7 @@ function buildLessonSteps(ls) {
     let m = code.match(/^#include\s*<([^>]+)>/);
     if (m) {
       const lib = m[1];
-      step.caption = `#include <${lib}> memuat library ${lib} ke program${lib === 'stdio.h' ? ' — dari sinilah printf dan scanf berasal' : ''}. Tanpa baris ini, fungsi library tidak dikenal compiler.`;
+      step.caption = `#include <${lib}> memuat library ${lib} ke program${lib === 'stdio.h' ? ' — dari sinilah printf dan scanf berasal' : ''}. Baris ini adalah perintah untuk compiler (preprocessor): sebelum kode dikompilasi, isi file ${lib} disalin ke program kita, sehingga fungsi-fungsi di dalamnya boleh dipakai. Tanpa baris ini, fungsi library tidak dikenal compiler dan program gagal dikompilasi.`;
       step.chips = [`<${lib}> dimuat`];
       steps.push(step);
       return;
@@ -3423,6 +3501,21 @@ function buildLessonSteps(ls) {
         if (code[ci] === '{') depth++;
         else if (code[ci] === '}') { depth--; if (depth === 0) { braceEnd = ci; break; } }
       }
+      if (braceEnd === -1) {
+        const strs = [];
+        for (let j = idx + 1; j < (ls.code || []).length; j++) {
+          const fl = String(ls.code[j]);
+          (fl.match(/"([^"]*)"/g) || []).forEach((q) => strs.push(q.slice(1, -1)));
+          if (fl.includes('}')) break;
+        }
+        if (strs.length) {
+          env[m[1]] = strs;
+          step.chips = [`${m[1]} = {${strs.map((s) => `"${s}"`).join(', ')}}`];
+          step.caption = `Array string ${m[1]} diisi dari daftar teks pada baris-baris berikutnya (${strs.join(', ')}): setiap baris adalah satu elemen string, yaitu rangkaian char yang diakhiri karakter null. Elemennya diakses dengan indeks seperti ${m[1]}[0] = "${strs[0]}" (elemen pertama, indeks mulai 0), dan seluruh teks di dalamnya bisa langsung dipakai misalnya pada printf %s.`;
+          steps.push(step);
+          return;
+        }
+      }
       if (braceEnd > braceStart) {
         const parsed = parseAnimInit(code.slice(braceStart, braceEnd + 1), env);
         env[m[1]] = parsed;
@@ -3430,8 +3523,8 @@ function buildLessonSteps(ls) {
         step.values = flat;
         const nested = Array.isArray(parsed) && parsed.some((x) => Array.isArray(x));
         step.caption = nested
-          ? `Array 2 dimensi ${m[1]} dibuat dari kurung kurawal bersarang (${flat.join(', ')}). Elemen diakses per baris lalu kolom: ${m[1]}[baris][kolom] — misalnya ${m[1]}[1][2] adalah baris ke-2, kolom ke-3.`
-          : `Array ${m[1]} dibuat berisi ${flat.length} elemen (${flat.join(', ')}). Elemen pertama berindeks 0, terakhir berindeks ${flat.length - 1}.`;
+          ? `Array 2 dimensi ${m[1]} dibuat dari kurung kurawal bersarang (${flat.join(', ')}). Elemen diakses per baris lalu kolom: ${m[1]}[baris][kolom] — misalnya ${m[1]}[1][2] adalah baris ke-2, kolom ke-3. Indeks tetap dimulai dari 0, jadi baris 1 adalah baris kedua dan kolom 2 adalah kolom ketiga.`
+          : `Array ${m[1]} dibuat berisi ${flat.length} elemen ({${flat.join(', ')}}). Elemen pertama berindeks 0, terakhir berindeks ${flat.length - 1}. Bentuk tulisannya ${m[1]}[indeks]: misalnya ${m[1]}[0] adalah elemen pertama (${flat[0]}) dan ${m[1]}[${flat.length - 1}] adalah elemen terakhir (${flat[flat.length - 1]}), dan urutan nilai di dalam kurung kurawal menentukan elemen mana mendapat nilai mana.`;
         steps.push(step);
         return;
       }
@@ -3439,8 +3532,26 @@ function buildLessonSteps(ls) {
 
     if (/printf\s*\(/.test(code)) {
       const rendered = renderAnimPrintf(code, env);
+      const pm = code.match(/printf\s*\(\s*"((?:[^"\\]|\\.)*)"\s*(?:,([\s\S]*?))?\s*\)\s*;?\s*$/);
+      const specMean = { d: '%d menampilkan bilangan bulat (int)', i: '%i sama seperti %d, bilangan bulat (int)', f: '%f menampilkan bilangan desimal (float/double)', c: '%c menampilkan satu karakter (char)', s: '%s menampilkan teks (string)' };
+      let argDetail = '';
+      if (pm && pm[2]) {
+        const specList = (pm[1].match(/%[-+0-9.]*[dfics]/g) || []);
+        const argList = splitTopLevel(pm[2], ',');
+        const pieces = argList.map((a, ai) => {
+          const av = evalAnimExpr(a, env);
+          const sp = specList[ai] ? specList[ai].slice(-1) : '';
+          return `${a.trim()} = ${av === null ? a.trim() : fmtAnimVal(av)}${sp && specMean[sp] ? `, ditampilkan lewat ${specMean[sp]}` : ''}`;
+        });
+        if (pieces.length) argDetail = ` Argumen setelah teks diperiksa satu per satu: ${pieces.join('; ')}.`;
+      } else if (pm && !specMeanText(pm[1])) {
+        argDetail = ' Tidak ada argumen setelah teks, jadi seluruh isi tanda kutip dicetak apa adanya.';
+      }
+      function specMeanText(f) { return /%[-+0-9.]*[dfics]/.test(f); }
+      const newlineDetail = pm && pm[1].includes('\\n') ? ' Urutan \\n di akhir teks membuat kursor pindah ke baris baru setelah teks tercetak, jadi tampilannya berhenti di baris ini dan output berikutnya mulai dari baris baru.' : '';
+      const tabDetail = pm && pm[1].includes('\\t') ? ' Urutan \\t membuat tab (loncat ke posisi kolom berikutnya) di antara teks.' : '';
       step.caption = rendered !== null
-        ? `printf mencetak teks ke layar. Setelah format specifier diganti nilai variabelnya, yang tampil persis: "${rendered}"`
+        ? `printf mencetak teks ke layar: "${rendered}". Teks di dalam tanda kutip dicetak apa adanya, sedangkan setiap format specifier diganti nilai argumennya sebelum tampil.${argDetail}${newlineDetail}${tabDetail}`
         : 'printf mencetak teks ke layar; bagian dalam tanda kutip ditulis apa adanya, %d/%f/%c diganti nilai variabel.';
       step.chips = [rendered !== null && rendered !== '' ? `\u23ce ${rendered}` : 'printf(...)'];
       steps.push(step);
@@ -3448,14 +3559,18 @@ function buildLessonSteps(ls) {
     }
 
     if (/scanf\s*\(/.test(code)) {
-      step.caption = 'scanf membaca input pengguna dari keyboard dan menyimpannya ke variabel setelah & (address-of) — & memberitahu scanf di memori mana nilai harus ditulis.';
-      step.chips = animChipsFromCode(code, env);
+      const sm = code.match(/scanf\s*\(\s*"((?:[^"\\]|\\.)*)"\s*(?:,([\s\S]*?))?\s*\)\s*;?\s*$/);
+      const targets = sm && sm[2] ? splitTopLevel(sm[2], ',') : [];
+      const targetNames = targets.map((t) => t.trim()).filter(Boolean);
+      const specList = sm ? (sm[1].match(/%[-+0-9.]*[dfics]/g) || []) : [];
+      step.caption = `scanf menunggu pengguna mengetik dari keyboard${targetNames.length ? ` dan menyimpan hasilnya ke ${targetNames.join(', ')}` : ''}. Tanda & di depan nama variabel adalah alamat memori variabel itu (address-of): scanf perlu alamatnya supaya bisa menulis nilai hasil input langsung ke lokasi tersebut. Format ${specList.length ? specList.join(' dan ') : '"%..."'} menentukan cara input diubah — %d dibaca sebagai bilangan bulat, %f sebagai desimal, %c sebagai satu karakter. Program berhenti di baris ini sampai pengguna menekan Enter.`;
+      step.chips = targetNames.length ? targetNames.map((t, ti) => `${t.replace(/^&/, '')} ← input${specList[ti] ? ` (${specList[ti]})` : ''}`) : animChipsFromCode(code, env);
       steps.push(step);
       return;
     }
 
     if (/^return\b/.test(code)) {
-      step.caption = 'return mengakhiri fungsi main() di sini juga. Nilai 0 artinya program selesai tanpa error.';
+      step.caption = 'return mengakhiri fungsi di sini juga: tidak ada satu baris pun setelah return yang dijalankan, meskipun masih ada tulisan di bawahnya. Pada main(), nilai 0 dikirim kembali ke sistem operasi sebagai tanda program selesai tanpa error; nilai bukan 0 (misalnya return 1;) dibaca sebagai tanda ada kesalahan.';
       step.chips = [code.replace(/;$/, '')];
       steps.push(step);
       return;
@@ -3470,7 +3585,7 @@ function buildLessonSteps(ls) {
         if (mm && env[mm[1]] !== undefined) return `${mm[1]} = ${fmtAnimVal(env[mm[1]])}`;
         return String(txt || '').trim();
       };
-      step.caption = `for adalah perulangan berencana: mulai dari "${parts[0] || ''}", selama kondisi "${parts[1] || ''}" masih benar, jalankan badan loop — lalu "${parts[2] || ''}" sebelum putaran berikutnya.`;
+      step.caption = `for adalah perulangan berencana dengan tiga bagian dalam satu baris, dipisahkan titik koma. Bagian pertama, "${parts[0] || ''}", adalah inisialisasi dan hanya dijalankan satu kali sebelum loop mulai. Bagian kedua, kondisi "${parts[1] || ''}", diperiksa sebelum setiap putaran — termasuk putaran pertama — dan badan loop hanya dijalankan selama hasilnya benar (TRUE); begitu FALSE, loop berhenti dan program lanjut ke baris setelah loop. Bagian ketiga, pembaruan "${parts[2] || ''}", dijalankan setiap kali satu putaran badan loop selesai, sebelum kondisi diperiksa lagi untuk putaran berikutnya.`;
       step.chips = [...new Set([chipGet(parts[0]), chipGet(parts[1]), String(parts[2] || '').trim()].filter(Boolean))];
       steps.push(step);
       return;
@@ -3483,22 +3598,27 @@ function buildLessonSteps(ls) {
       const cond = m[2];
       const result = evalAnimCond(cond, env);
       const verdict = result === null ? 'belum bisa dinilai' : (result ? 'TRUE' : 'FALSE');
+      const substituted = cond.replace(/[A-Za-z_]\w*/g, (nm) => {
+        const v = env[nm];
+        return v === undefined ? nm : typeof v === 'string' ? `'${v}'` : `(${fmtAnimVal(v)})`;
+      });
+      const subNote = substituted !== cond ? ` Dengan nilai variabel sekarang, kondisinya dibaca sebagai ${cond} → ${substituted}.` : '';
       step.caption = kind === 'while'
-        ? `while (${cond}) → ${verdict}. Selama hasilnya TRUE, badan loop terus dijalankan berulang; loop berhenti saat kondisinya FALSE.`
-        : `${kind} (${cond}) → ${verdict}.${result === false ? ' Karena FALSE, blok ini dilewati.' : result === true ? ' Karena TRUE, blok di bawahnya dijalankan.' : ''}`;
+        ? `while (${cond}) → ${verdict}.${subNote} Selama hasilnya TRUE, badan loop di bawahnya terus dijalankan berulang putaran demi putaran, dan kondisi ini diperiksa lagi setiap kali badan loop selesai. Loop berhenti tepat saat kondisinya menjadi FALSE, lalu program lanjut ke baris setelah blok while.`
+        : `${kind} (${cond}) → ${verdict}.${subNote}${result === false ? ' Karena FALSE, seluruh blok di bawah baris ini dilewati dan tidak dijalankan sama sekali — program melompat ke cabang berikutnya (else if / else) atau ke baris setelah blok if.' : result === true ? ' Karena TRUE, blok di bawah baris ini dijalankan, dan cabang else if / else sesudahnya tidak akan ikut dijalankan.' : ' Nilai variabelnya belum diketahui animasi, jadi hasil kondisinya belum bisa dinilai.'}`;
       step.chips = animChipsFromCode(cond, env);
       if (!step.chips.length) step.chips = [cond];
       steps.push(step);
       return;
     }
     if (/^else\b/.test(codeNB)) {
-      step.caption = 'else hanya berjalan kalau kondisi if/else-if di atasnya FALSE — ia adalah cabang "selain itu".';
+      step.caption = 'else adalah cabang "selain itu": bloknya hanya dijalankan kalau kondisi if dan semua else if di atasnya FALSE. Begitu ada satu kondisi sebelumnya yang TRUE dan bloknya sudah dijalankan, else tidak ikut berjalan — satu rantai if-else hanya menjalankan tepat satu blok.';
       step.chips = ['else — cabang selainnya'];
       steps.push(step);
       return;
     }
     if (/^do\b/.test(code)) {
-      step.caption = 'do { ... } while (...); menjalankan badan loop dulu satu kali, baru mengecek kondisi di bawahnya.';
+      step.caption = 'do { ... } while (...); menjalankan badan loop dulu satu kali penuh, baru mengecek kondisi while di baris penutupnya. Karena pemeriksaan kondisi ada di bawah, badan loop dijamin berjalan minimal satu kali meskipun kondisi awalnya FALSE. Perhatikan: baris penutupnya diakhiri titik koma, jadi ditulis } while (kondisi); bukan } while (kondisi) tanpa titik koma.';
       step.chips = animChipsFromCode(code, env);
       steps.push(step);
       return;
@@ -3506,35 +3626,179 @@ function buildLessonSteps(ls) {
     if (/^switch\s*\(/.test(code)) {
       const vm = code.match(/switch\s*\(\s*([A-Za-z_]\w*)\s*\)/);
       const vn = vm ? vm[1] : '';
-      step.caption = `switch (${vn}) membandingkan nilai ${vn}${env[vn] !== undefined ? ` (sekarang ${fmtAnimVal(env[vn])})` : ''} dengan tiap case di bawahnya dan melompat ke case yang cocok.`;
+      step.caption = `switch (${vn}) membandingkan nilai ${vn}${env[vn] !== undefined ? ` (sekarang ${fmtAnimVal(env[vn])})` : ''} dengan label case satu per satu dari atas ke bawah. Begitu ditemukan case yang nilainya sama persis, eksekusi melompat langsung ke baris itu dan menjalankan bloknya — case-case di atas label yang cocok dilewati semua. Kalau tidak ada case yang cocok, cabang default yang dijalankan.`;
       step.chips = [env[vn] !== undefined ? `${vn} = ${fmtAnimVal(env[vn])}` : `switch (${vn})`];
       steps.push(step);
       return;
     }
     m = code.match(/^case\s+(.+?)\s*:\s*$/);
     if (m) {
-      step.caption = `case ${m[1]} cocok hanya kalau nilai switch tepat ${m[1]} — kode di bawah label ini yang dijalankan.`;
+      step.caption = `case ${m[1]} adalah label yang cocok hanya kalau nilai switch tepat ${m[1]}. Kalau cocok, kode di bawah label ini yang dijalankan; kalau tidak cocok, blok ini dilewati. Hati-hati: tanpa break; di akhir bloknya, eksekusi terus jatuh (fallthrough) ke blok case berikutnya meskipun nilai switch tidak cocok dengan label itu.`;
       step.chips = [`case ${m[1]}`];
       steps.push(step);
       return;
     }
     if (/^default\s*:/.test(code)) {
-      step.caption = 'default berjalan kalau tidak ada satu pun case yang cocok dengan nilai switch.';
+      step.caption = 'default adalah jaring pengaman switch: ia berjalan hanya kalau tidak ada satu pun case yang cocok dengan nilai switch. Posisi default boleh di mana saja di dalam switch, tetapi umumnya ditulis paling akhir.';
       step.chips = ['default'];
       steps.push(step);
       return;
     }
     if (/^break\s*;/.test(code)) {
-      step.caption = 'break menghentikan loop/switch saat itu juga dan melompat ke baris setelah bloknya — sisa putaran dilewati.';
+      step.caption = 'break menghentikan loop atau switch saat itu juga: eksekusi melompat keluar ke baris pertama setelah bloknya, dan sisa putaran atau sisa case tidak dijalankan lagi. Di dalam switch, break juga yang mencegah fallthrough ke blok case berikutnya.';
       step.chips = ['break — berhenti'];
       steps.push(step);
       return;
     }
     if (/^continue\s*;/.test(code)) {
-      step.caption = 'continue melewati sisa putaran loop ini dan langsung lanjut ke pengecekan/putaran berikutnya.';
+      step.caption = 'continue melewati sisa badan loop pada putaran ini saja, lalu langsung lanjut ke pemeriksaan kondisi / pembaruan loop untuk putaran berikutnya. Bedanya dengan break: continue hanya melewati satu putaran, sedangkan break mengakhiri loop sepenuhnya.';
       step.chips = ['continue — putaran berikut'];
       steps.push(step);
       return;
+    }
+
+    // pointer declarations / dereference writes / pointer arithmetic / function pointers
+    {
+      const fnPtr = code.match(/\(\*\s*([A-Za-z_]\w*)\s*\)\s*\([^)]*\)\s*=\s*([A-Za-z_]\w*)/);
+      const ptrDecl = code.match(/^(?:int|float|double|char|void|long|short|unsigned)\s*(\*+)\s*([A-Za-z_]\w*)\s*(?:=\s*(.+?))?;$/);
+      const derefAssign = code.match(/^(\*+)\s*([A-Za-z_]\w*)\s*=\s*(.+);$/);
+      const ptrArith = code.match(/^([A-Za-z_]\w*)\s*(\+\+|--|\+=|-=)\s*(\d*);$/);
+      const ptrAssign = !ptrDecl && !derefAssign ? code.match(/^([A-Za-z_]\w*)\s*=\s*(.+);$/) : null;
+      const isPtrValue = (v) => typeof v === 'string' && v.startsWith('&');
+      const resolvePointee = (startName, stars) => {
+        let cur = env[startName];
+        let hops = Math.max(1, stars);
+        let last = startName;
+        while (hops > 0 && typeof cur === 'string' && cur.startsWith('&')) {
+          const nm = cur.slice(1).match(/^[A-Za-z_]\w*/);
+          if (!nm) break;
+          last = nm[0].replace(/\[.*$/, '');
+          cur = env[last];
+          hops--;
+          if (hops === 0) return last;
+        }
+        return hops === 0 ? last : last;
+      };
+      if (fnPtr) {
+        env[fnPtr[1]] = `&${fnPtr[2]}`;
+        step.chips = [`${fnPtr[1]} → fungsi ${fnPtr[2]}`];
+        step.caption = `${fnPtr[1]} adalah function pointer: variabel pointer yang isinya alamat (address) sebuah fungsi, di sini fungsi ${fnPtr[2]}. Karena fungsi juga punya alamat di memori, ia bisa disimpan dalam variabel seperti data lain, lalu dipanggil lewat namanya — ${fnPtr[1]}(...) sama artinya dengan ${fnPtr[2]}(...).`;
+        steps.push(step);
+        return;
+      }
+      if (code.includes('(*') && !ptrDecl && /\)\s*\{?\s*$/.test(code) && /^[A-Za-z_]/.test(code)) {
+        const cbm = code.match(/\(\*\s*([A-Za-z_]\w*)/);
+        step.caption = `Definisi fungsi ini menerima parameter berupa function pointer${cbm ? ` yang bernama ${cbm[1]}` : ''}: alamat fungsi yang akan dipanggil dari dalam badan fungsi ini di titik tertentu. Pemanggilnya bebas mengirim fungsi mana pun yang bentuknya cocok, dan fungsi penerima tidak perlu tahu fungsi apa itu — inilah dasar pola callback.`;
+        step.chips = [cbm ? `parameter ${cbm[1]} (function pointer)` : 'parameter function pointer'];
+        steps.push(step);
+        return;
+      }
+      if (ptrArith && isPtrValue(env[ptrArith[1]])) {
+        const name = ptrArith[1];
+        const op = ptrArith[2];
+        const amt = op === '++' || op === '--' ? 1 : (parseInt(ptrArith[3], 10) || 0);
+        const dir = op === '++' || op === '+=' ? 1 : -1;
+        const cur = env[name];
+        const bm = cur.match(/^&([A-Za-z_]\w*)(?:\[(\d+)\])?/);
+        const baseName = bm ? bm[1] : name;
+        const curIdx = bm && bm[2] !== undefined ? Number(bm[2]) : 0;
+        const newIdx = curIdx + dir * amt;
+        env[name] = `&${baseName}[${newIdx}]`;
+        const elemVal = Array.isArray(env[baseName]) ? env[baseName][newIdx] : undefined;
+        step.chips = [`${name} → ${baseName}[${newIdx}]${elemVal !== undefined ? ` = ${fmtAnimVal(elemVal)}` : ''}`];
+        step.caption = `${name}${op === '++' || op === '--' ? op : op + amt} menggeser ${name} ${dir > 0 ? 'maju' : 'mundur'} ${amt} elemen: pointer tidak bertambah sebesar ${amt} byte, melainkan sebesar ${amt} kali ukuran satu elemen yang ditunjuk (${baseName}), karena aritmetika pointer selalu dihitung per elemen. Sekarang ${name} menunjuk ${baseName}[${newIdx}]${elemVal !== undefined ? ` yang isinya ${fmtAnimVal(elemVal)}` : ''} — persis sama dengan menulis &${baseName}[${newIdx}].`;
+        steps.push(step);
+        return;
+      }
+      if (derefAssign) {
+        const stars = derefAssign[1].length;
+        const name = derefAssign[2];
+        const rhsRaw = derefAssign[3].trim();
+        const rhsVal = evalAnimExpr(rhsRaw, env);
+        const pointee = resolvePointee(name, stars);
+        const pointeeVal = rhsVal === null ? rhsRaw : rhsVal;
+        if (env[pointee] !== undefined || isPtrValue(env[name])) env[pointee] = pointeeVal;
+        step.chips = [`${'*'.repeat(stars)}${name} = ${fmtAnimVal(pointeeVal)} → ${pointee} sekarang ${fmtAnimVal(env[pointee] !== undefined ? env[pointee] : pointeeVal)}`];
+        step.caption = `${'*'.repeat(stars)}${name} artinya isi alamat yang ditunjuk ${name}. Menulis ${'*'.repeat(stars)}${name} = ${fmtAnimVal(pointeeVal)} tidak membuat variabel baru — nilai ${fmtAnimVal(pointeeVal)} ditulis langsung ke lokasi ${pointee} di memori, jadi ${pointee} ikut berubah menjadi ${fmtAnimVal(env[pointee] !== undefined ? env[pointee] : pointeeVal)} dan perubahan ini terlihat dari mana pun ${pointee} dibaca setelah baris ini.`;
+        steps.push(step);
+        return;
+      }
+      if (ptrDecl) {
+        const stars = ptrDecl[1];
+        const name = ptrDecl[2];
+        const rhs = ptrDecl[3] ? ptrDecl[3].trim() : null;
+        const kindWord = stars.length >= 2 ? 'pointer ke pointer (double pointer)' : 'pointer';
+        if (!rhs) {
+          step.chips = [`${stars}${name} disiapkan (belum menunjuk ke mana pun)`];
+          step.caption = `${stars}${name} mendeklarasikan ${name} sebagai ${kindWord}: variabel yang isinya alamat memori, bukan nilai biasa. Tanpa nilai awal, isi ${name} masih sampah (uninitialized) — berbahaya kalau langsung dibaca atau ditulis lewat *, karena alamat tujuan tulisannya tidak jelas.`;
+        } else {
+          const addrM = rhs.match(/^&([A-Za-z_]\w*(?:\[[^\]]+\])?)$/);
+          const plusM = rhs.match(/^([A-Za-z_]\w*)\s*\+\s*(\d+)$/);
+          const arrM = rhs.match(/^([A-Za-z_]\w*)$/);
+          if (addrM) {
+            env[name] = `&${addrM[1]}`;
+            const baseVar = addrM[1];
+            const addIdx = addrM[1].match(/\[(\d+)\]/);
+            const elemVal = addIdx && Array.isArray(env[baseVar.replace(/\[.*$/, '')]) ? env[baseVar.replace(/\[.*$/, '')][Number(addIdx[1])] : undefined;
+            step.chips = [`${name} → ${addrM[1]}${elemVal !== undefined ? ` = ${fmtAnimVal(elemVal)}` : ''}`];
+            step.caption = `${stars}${name} = &${baseVar}: operator & mengambil alamat memori ${baseVar}, dan alamat itulah yang disimpan ke ${name}. Jadi ${name} sekarang menunjuk ${baseVar}${elemVal !== undefined ? ` yang isinya ${fmtAnimVal(elemVal)}` : ''} — nama ${'*'.repeat(stars.length)}${name} selalu berarti nilai yang ada di alamat tersebut, dan mengubah ${'*'.repeat(stars.length)}${name} sama dengan mengubah ${baseVar} itu sendiri.`;
+          } else if (plusM && (Array.isArray(env[plusM[1]]) || isPtrValue(env[plusM[1]]))) {
+            const baseRef = ptrRefOfName(plusM[1], env) || { base: plusM[1], idx: 0 };
+            const baseName = baseRef.base;
+            const off = baseRef.idx + Number(plusM[2]);
+            env[name] = `&${baseName}[${off}]`;
+            const elemVal = Array.isArray(env[baseName]) ? env[baseName][off] : undefined;
+            step.chips = [`${name} → ${baseName}[${off}]${elemVal !== undefined ? ` = ${fmtAnimVal(elemVal)}` : ''}`];
+            step.caption = `${stars}${name} = ${plusM[1]} + ${Number(plusM[2])} menggeser alamat yang ditunjuk ${plusM[1]} sejauh ${Number(plusM[2])} elemen, jadi ${name} menunjuk ${baseName}[${off}]${elemVal !== undefined ? ` yang isinya ${fmtAnimVal(elemVal)}` : ''}. Aritmetika pointer dihitung per elemen, bukan per byte: lompat ${Number(plusM[2])} elemen dari posisi ${plusM[1]} sekarang.`;
+          } else if (arrM && Array.isArray(env[arrM[1]])) {
+            env[name] = `&${arrM[1]}[0]`;
+            step.chips = [`${name} → ${arrM[1]}[0] = ${fmtAnimVal(env[arrM[1]][0])}`];
+            step.caption = `${stars}${name} = ${arrM[1]}: nama array ${arrM[1]} diperlakukan sebagai alamat elemen pertamanya (${arrM[1]}[0]), jadi ${name} menunjuk elemen pertama yang isinya ${fmtAnimVal(env[arrM[1]][0])}. Dari sini ${name} bisa digeser per elemen (${arrM[1]}[i] sama dengan *(${name} + i)), dan ${'*'.repeat(stars.length)}${name} membaca elemen yang sedang ditunjuk.`;
+          } else if (arrM && isPtrValue(env[arrM[1]])) {
+            env[name] = env[arrM[1]];
+            step.chips = [`${name} → ${env[name].slice(1)}`];
+            step.caption = `${stars}${name} = ${arrM[1]} menyalin isi ${arrM[1]}: sekarang ${name} menunjuk alamat yang sama, yaitu ${env[name].slice(1)}. Kedua pointer ini menunjuk tempat yang sama, jadi menulis lewat salah satunya terlihat juga lewat yang lain.`;
+          } else {
+            const v = evalAnimExpr(rhs, env);
+            env[name] = v === null ? rhs : v;
+            step.chips = [`${stars}${name} = ${fmtAnimVal(env[name])}`];
+            step.caption = `${stars}${name} = ${rhs} mengisi ${name} ({kindWord}) dengan nilai di sebelah kanan tanda sama dengan (${fmtAnimVal(env[name])}). Sebagai ${kindWord}, isi ${name} selanjutnya ditafsirkan sebagai alamat memori tujuan.`.replace('{kindWord}', kindWord);
+          }
+        }
+        steps.push(step);
+        return;
+      }
+      if (ptrAssign && (isPtrValue(env[ptrAssign[1]]) || (typeof env[ptrAssign[1]] === 'string' && String(env[ptrAssign[1]]).startsWith('&'))) && (/^\s*&/.test(ptrAssign[2]) || /^\s*[A-Za-z_]\w*\s*\+/.test(ptrAssign[2]) || /^[A-Za-z_]\w*$/.test(ptrAssign[2].trim()))) {
+        const name = ptrAssign[1];
+        const rhs = ptrAssign[2].trim();
+        const plusM = rhs.match(/^([A-Za-z_]\w*)\s*\+\s*(\d+)$/);
+        const addrM = rhs.match(/^&([A-Za-z_]\w*(?:\[[^\]]+\])?)$/);
+        const idM = rhs.match(/^([A-Za-z_]\w*)$/);
+        if (addrM) {
+          env[name] = `&${addrM[1]}`;
+          step.chips = [`${name} → ${addrM[1]}`];
+          step.caption = `${name} = &${addrM[1]} memindahkan ${name} agar menunjuk ${addrM[1]}: isi ${name} yang lama (alamat sebelumnya) diganti alamat baru, variabel yang ditunjuk sebelumnya tidak berubah apa pun.`;
+          steps.push(step);
+          return;
+        }
+        if (plusM) {
+          const baseRef = ptrRefOfName(plusM[1], env) || { base: plusM[1], idx: 0 };
+          const off = baseRef.idx + Number(plusM[2]);
+          env[name] = `&${baseRef.base}[${off}]`;
+          const elemVal = Array.isArray(env[baseRef.base]) ? env[baseRef.base][off] : undefined;
+          step.chips = [`${name} → ${baseRef.base}[${off}]${elemVal !== undefined ? ` = ${fmtAnimVal(elemVal)}` : ''}`];
+          step.caption = `${name} = ${plusM[1]} + ${plusM[2]} menggeser ${name} sejauh ${plusM[2]} elemen dari posisi ${plusM[1]} sekarang, jadi sekarang menunjuk ${baseRef.base}[${off}]${elemVal !== undefined ? ` yang isinya ${fmtAnimVal(elemVal)}` : ''} — lompatan dihitung per elemen, bukan per byte.`;
+          steps.push(step);
+          return;
+        }
+        if (idM && isPtrValue(env[idM[1]])) {
+          env[name] = env[idM[1]];
+          step.chips = [`${name} → ${env[name].slice(1)}`];
+          step.caption = `${name} = ${idM[1]} menyalin isi ${idM[1]}, jadi sekarang ${name} menunjuk alamat yang sama persis dengan ${idM[1]}: ${env[name].slice(1)}.`;
+          steps.push(step);
+          return;
+        }
+      }
     }
 
     // declaration(s) or plain assignment(s)
@@ -3545,6 +3809,15 @@ function buildLessonSteps(ls) {
     const allChips = [];
     const allBits = [];
     parts.forEach((part) => {
+      if (declM && !part.includes('=') && /^[A-Za-z_]\w*(?:\[[^\]]*\])?\s*$/.test(part)) {
+        const nm = part.match(/^[A-Za-z_]\w*/);
+        if (nm) {
+          handled = true;
+          allChips.push(`${nm[0]} disiapkan (belum terisi)`);
+          allBits.push(`${nm[0]} disiapkan sebagai ${declM[1]} tanpa nilai awal — lokasinya sudah dicadangkan, tetapi isinya baru terisi nanti saat ada assignment atau scanf`);
+          return;
+        }
+      }
       const applied = applyAnimAssignment(part, env, Boolean(declM));
       if (applied) {
         handled = true;
@@ -3553,10 +3826,20 @@ function buildLessonSteps(ls) {
       }
     });
     if (handled) {
+      const typeMean = {
+        int: 'bilangan bulat tanpa pecahan (utuh, boleh negatif), ditulis dengan %d di printf',
+        float: 'bilangan desimal presisi tunggal, ditulis dengan %f di printf',
+        double: 'bilangan desimal presisi ganda, ditulis dengan %lf di scanf dan %f di printf',
+        char: 'tepat satu karakter, ditulis di antara petik tunggal seperti \'A\', dan ditampilkan dengan %c',
+        long: 'bilangan bulat dengan rentang lebih besar dari int',
+        short: 'bilangan bulat dengan rentang lebih kecil dari int',
+        unsigned: 'bilangan bulat yang selalu tidak negatif',
+        bool: 'nilai benar/salah (_Bool di C)',
+      };
       step.chips = allChips;
       step.caption = declM
-        ? `Deklarasi ${declM[1]}: ${allBits.join('; ')}. Nama variabel adalah label untuk satu lokasi memori yang menyimpan nilai itu.`
-        : `${allBits.join('; ')}.`;
+        ? `Deklarasi ${declM[1]} (${typeMean[declM[1]] || declM[1]}): ${allBits.join('; ')}. Nama variabel adalah label untuk satu lokasi memori yang dicadangkan dengan ukuran sesuai tipenya, dan nama itu baru boleh dipakai pada baris setelah deklarasi ini.`
+        : `Assignment menulis nilai baru ke variabel yang sudah ada: ${allBits.join('; ')}. Variabel tidak pindah tempat dan tidak berubah tipe — hanya isi di lokasi memorinya yang diganti, sehingga nilai sebelumnya tidak bisa dipanggil lagi.`;
       const nums = allChips.map((c) => {
         const mm = c.match(/=\s*(-?\d+(?:\.\d+)?)/);
         return mm ? Number(mm[1]) : null;
@@ -3570,9 +3853,19 @@ function buildLessonSteps(ls) {
     m = code.match(/^(?:[A-Za-z_][\w\s\*]*?)\b([A-Za-z_]\w*)\s*\(([^)]*)\)\s*(\{|;)?\s*$/);
     if (m && !/^(if|for|while|switch|return)$/.test(m[1])) {
       const isMain = m[1] === 'main';
+      if (m[3] === '{') {
+        const fnParams = String(m[2] || '').split(',').map((s) => { const mm = s.trim().match(/([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?$/); return mm ? mm[1] : null; }).filter(Boolean);
+        let fnRet = null;
+        for (let j = idx + 1; j < (ls.code || []).length; j++) {
+          const fl = String(ls.code[j]).trim();
+          if (fl.startsWith('return')) { fnRet = fl.replace(/^return\s*/, '').replace(/;$/, ''); break; }
+          if (fl === '}' || fl === '};') break;
+        }
+        if (fnRet) env[`__fn_${m[1]}`] = { params: fnParams, ret: fnRet };
+      }
       step.caption = isMain
-        ? 'int main() { ... } adalah titik masuk program: eksekusi selalu mulai dari sini, dan hanya kode di dalam kurung kurawal pertama inilah yang dijalankan.'
-        : `${m[3] === ';' ? 'Prototipe' : 'Definisi'} fungsi ${m[1]}(${m[2].trim()}) — ${m[3] === ';' ? 'memberitahu compiler nama, tipe balikan, dan parameternya sebelum dipakai.' : 'badannya berisi langkah-langkah yang dijalankan setiap kali fungsi ini dipanggil.'}`;
+        ? 'int main() { ... } adalah titik masuk program: sistem operasi menjalankan program selalu mulai dari sini, tidak peduli fungsi lain ditulis sebelum atau sesudahnya. Hanya kode di dalam kurung kurawal pertama inilah yang dijalankan pertama kali, baris demi baris dari atas ke bawah, dan program selesai saat eksekusi keluar dari blok main ini (biasanya lewat return 0;).'
+        : `${m[3] === ';' ? 'Prototipe' : 'Definisi'} fungsi ${m[1]}(${m[2].trim()}) — ${m[3] === ';' ? 'memberitahu compiler nama fungsi, tipe nilai balikannya, dan parameter yang diterimanya, boleh sebelum fungsinya ditulis (didefinisikan) di bawah. Dengan prototipe di atas, fungsi ini sudah boleh dipanggil dari main() meskipun badannya ada jauh di bawah.' : 'badannya berisi langkah-langkah yang dijalankan setiap kali fungsi ini dipanggil dari tempat lain. Tipe di depan nama fungsi adalah tipe nilai yang dikembalikan return di dalam badannya, dan daftar di dalam kurung adalah parameter: nama variabel lokal yang menampung argumen saat fungsi dipanggil.'}`;
       step.chips = [`${m[1]}(${m[2].trim()})`];
       steps.push(step);
       return;
@@ -3581,14 +3874,16 @@ function buildLessonSteps(ls) {
     // standalone function call
     m = code.match(/^([A-Za-z_]\w*)\s*\(([\s\S]*)\)\s*;$/);
     if (m) {
-      step.caption = `Memanggil ${m[1]}(...): kontrol pindah ke badan fungsi ${m[1]}, menjalankan isinya, lalu kembali ke baris ini.`;
+      const callArgs = m[2].trim() ? splitTopLevel(m[2], ',').map((a) => a.trim()) : [];
+      const argVals = callArgs.map((a) => { const v = evalAnimExpr(a, env); return v !== null ? `${a} = ${fmtAnimVal(v)}` : a; });
+      step.caption = `Memanggil ${m[1]}(${m[2].trim()}): pertama-tama argumen dihitung${argVals.length ? ` (${argVals.join('; ')})` : ' (tidak ada argumen)'} dan nilainya disalin ke parameter fungsi ${m[1]}. Lalu kontrol program pindah ke baris pertama badan fungsi ${m[1]}, menjalankan isinya sampai ada return di dalam sana, dan kembali lagi tepat ke baris setelah panggilan ini untuk melanjutkan program.`;
       step.chips = animChipsFromCode(code, env);
       if (!step.chips.length) step.chips = [`${m[1]}(...)`];
       steps.push(step);
       return;
     }
 
-    step.caption = `Baris ini: ${code}`;
+    step.caption = `Baris ini dijalankan apa adanya: ${code}. ${animChipsFromCode(code, env).length ? `Variabel yang terlibat sekarang: ${animChipsFromCode(code, env).join('; ')}.` : ''}`;
     step.chips = animChipsFromCode(code, env);
     steps.push(step);
   });
@@ -3725,7 +4020,9 @@ function buildAnimSteps(ls, pointText, pointIdx) {
   return segment.map((s, k) => ({
     ...s,
     caption: k === 0
-      ? (segment.length > 1 ? pointText : `${pointText} Berikutnya, perhatikan baris ini: ${s.caption}`)
+      ? (segment.length > 1
+          ? `${pointText} Animasi ini memainkan persis baris-baris kode yang membahas poin di atas, satu langkah setiap kali tombol Putar berjalan. Langkah pertama adalah baris ini: ${s.caption}`
+          : `${pointText} Poin ini dibahas dalam satu baris kode berikut ini: ${s.caption}`)
       : s.caption,
   }));
 }
@@ -4012,24 +4309,27 @@ function showTopic(id) {
   els.lessonTitle.textContent = ls.title;
   els.lessonLead.textContent = ls.lead;
   els.lessonPoints.innerHTML = '';
+  const showAnim = currentSubjectObj().id === 'pap' && !ls.drive;
   ls.points.forEach((p, idx) => {
     const li = document.createElement('li');
     li.className = 'point-item';
     const textEl = document.createElement('span');
     textEl.className = 'point-text';
     textEl.textContent = p;
-    const panel = document.createElement('div');
-    panel.className = 'point-anim';
-    panel.hidden = true;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn btn-secondary point-anim-btn';
-    btn.textContent = '▶ Animasi';
-    btn.setAttribute('aria-expanded', 'false');
-    btn.addEventListener('click', () => togglePointAnim(idx, p, li, btn, panel, ls));
     li.appendChild(textEl);
-    li.appendChild(btn);
-    li.appendChild(panel);
+    if (showAnim) {
+      const panel = document.createElement('div');
+      panel.className = 'point-anim';
+      panel.hidden = true;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-secondary point-anim-btn';
+      btn.textContent = '▶ Animasi';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.addEventListener('click', () => togglePointAnim(idx, p, li, btn, panel, ls));
+      li.appendChild(btn);
+      li.appendChild(panel);
+    }
     els.lessonPoints.appendChild(li);
   });
   if (ls.drive) {
