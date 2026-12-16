@@ -26,10 +26,10 @@
         </div>
       </div>
       <nav class="module-nav" aria-label="Daftar Materi">
-        <button class="nav-pill active" type="button">01. Bubble Sort</button>
-        <button class="nav-pill disabled" type="button" disabled title="Segera hadir">02. Selection Sort</button>
-        <button class="nav-pill disabled" type="button" disabled title="Segera hadir">03. Insertion Sort</button>
-        <button class="nav-pill disabled" type="button" disabled title="Segera hadir">04. Merge Sort</button>
+        <button class="nav-pill active" type="button" data-algo="bubble">01. Bubble Sort</button>
+        <button class="nav-pill" type="button" data-algo="selection">02. Selection Sort</button>
+        <button class="nav-pill" type="button" data-algo="insertion">03. Insertion Sort</button>
+        <button class="nav-pill" type="button" data-algo="merge">04. Merge Sort</button>
       </nav>
     </div>
   </header>
@@ -37,24 +37,24 @@
   <main class="container">
     <section class="intro-bar">
       <div>
-        <span class="tag">Modul 01 • Sorting</span>
-        <h2>Bubble Sort</h2>
-        <p class="lead">
+        <span class="tag" id="module-tag">Modul 01 • Sorting</span>
+        <h2 id="module-title">Bubble Sort</h2>
+        <p class="lead" id="module-lead">
           Algoritma pengurutan sederhana yang berulang kali membandingkan dua elemen bersebelahan dan menukarnya jika urutannya salah.
         </p>
       </div>
       <div class="complexity-cards">
         <div class="metric-card">
           <span class="metric-label">Worst / Avg</span>
-          <span class="metric-value mono">O(n²)</span>
+          <span class="metric-value mono" id="metric-worst">O(n²)</span>
         </div>
         <div class="metric-card">
           <span class="metric-label">Best (Optimized)</span>
-          <span class="metric-value mono">O(n)</span>
+          <span class="metric-value mono" id="metric-best">O(n)</span>
         </div>
         <div class="metric-card">
           <span class="metric-label">Space</span>
-          <span class="metric-value mono">O(1)</span>
+          <span class="metric-value mono" id="metric-space">O(1)</span>
         </div>
       </div>
     </section>
@@ -64,9 +64,9 @@
       <div class="player-card">
         <div class="player-header">
           <div class="live-stats">
-            <span>Pass: <strong id="stat-pass" class="mono">0</strong></span>
+            <span><span id="stat-pass-label">Pass:</span> <strong id="stat-pass" class="mono">0</strong></span>
             <span>Perbandingan: <strong id="stat-comp" class="mono">0</strong></span>
-            <span>Pertukaran: <strong id="stat-swap" class="mono">0</strong></span>
+            <span><span id="stat-swap-label">Pertukaran:</span> <strong id="stat-swap" class="mono">0</strong></span>
           </div>
           <div class="array-controls">
             <input
