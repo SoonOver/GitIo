@@ -42,14 +42,8 @@ const CODE_SNIPPETS = {
     c: [
       '#include <stdio.h>',
       'int main() {',
-      '  int n;',
-      '  printf("Jumlah data: ");',
-      '  scanf("%d", &n);',
-      '  int arr[100];',
-      '  printf("Data:\\n");',
-      '  for (int i = 0; i < n; i++) {',
-      '    scanf("%d", &arr[i]);',
-      '  }',
+      '  int arr[] = {64, 34, 25, 12, 22, 11, 90};',
+      '  int n = 7;',
       '  for (int i = 0; i < n - 1; i++) {',
       '    int swapped = 0;',
       '    for (int j = 0; j < n - i - 1; j++) {',
@@ -63,9 +57,7 @@ const CODE_SNIPPETS = {
       '    if (!swapped) break;',
       '  }',
       '  printf("Terurut: ");',
-      '  for (int i = 0; i < n; i++) {',
-      '    printf("%d ", arr[i]);',
-      '  }',
+      '  for (int i = 0; i < n; i++) printf("%d ", arr[i]);',
       '  printf("\\n");',
       '  return 0;',
       '}'
@@ -115,14 +107,8 @@ const CODE_SNIPPETS = {
     c: [
       '#include <stdio.h>',
       'int main() {',
-      '  int n;',
-      '  printf("Jumlah data: ");',
-      '  scanf("%d", &n);',
-      '  int arr[100];',
-      '  printf("Data:\\n");',
-      '  for (int i = 0; i < n; i++) {',
-      '    scanf("%d", &arr[i]);',
-      '  }',
+      '  int arr[] = {64, 34, 25, 12, 22, 11, 90};',
+      '  int n = 7;',
       '  for (int i = 0; i < n - 1; i++) {',
       '    int minIdx = i;',
       '    for (int j = i + 1; j < n; j++) {',
@@ -137,9 +123,7 @@ const CODE_SNIPPETS = {
       '    }',
       '  }',
       '  printf("Terurut: ");',
-      '  for (int i = 0; i < n; i++) {',
-      '    printf("%d ", arr[i]);',
-      '  }',
+      '  for (int i = 0; i < n; i++) printf("%d ", arr[i]);',
       '  printf("\\n");',
       '  return 0;',
       '}'
@@ -187,14 +171,8 @@ const CODE_SNIPPETS = {
     c: [
       '#include <stdio.h>',
       'int main() {',
-      '  int n;',
-      '  printf("Jumlah data: ");',
-      '  scanf("%d", &n);',
-      '  int arr[100];',
-      '  printf("Data:\\n");',
-      '  for (int i = 0; i < n; i++) {',
-      '    scanf("%d", &arr[i]);',
-      '  }',
+      '  int arr[] = {64, 34, 25, 12, 22, 11, 90};',
+      '  int n = 7;',
       '  for (int i = 1; i < n; i++) {',
       '    int key = arr[i];',
       '    int j = i - 1;',
@@ -205,9 +183,7 @@ const CODE_SNIPPETS = {
       '    arr[j + 1] = key;',
       '  }',
       '  printf("Terurut: ");',
-      '  for (int i = 0; i < n; i++) {',
-      '    printf("%d ", arr[i]);',
-      '  }',
+      '  for (int i = 0; i < n; i++) printf("%d ", arr[i]);',
       '  printf("\\n");',
       '  return 0;',
       '}'
@@ -294,26 +270,16 @@ const CODE_SNIPPETS = {
     c: [
       '#include <stdio.h>',
       'int main() {',
-      '  int n;',
-      '  printf("Jumlah data: ");',
-      '  scanf("%d", &n);',
-      '  int arr[100];',
-      '  printf("Data:\\n");',
-      '  for (int i = 0; i < n; i++) {',
-      '    scanf("%d", &arr[i]);',
-      '  }',
+      '  int arr[] = {64, 34, 25, 12, 22, 11, 90};',
+      '  int n = 7;',
       '  int width = 1;',
       '  while (width < n) {',
       '    for (int left = 0; left < n; left += 2 * width) {',
-      '      int mid = left + width;',
-      '      if (mid > n) mid = n;',
-      '      int right = left + 2 * width;',
-      '      if (right > n) right = n;',
+      '      int mid = left + width < n ? left + width : n;',
+      '      int right = left + 2 * width < n ? left + 2 * width : n;',
       '      if (mid >= right) continue;',
       '      int temp[100];',
-      '      for (int t = left; t < right; t++) {',
-      '        temp[t] = arr[t];',
-      '      }',
+      '      for (int t = left; t < right; t++) temp[t] = arr[t];',
       '      int i = left;',
       '      int j = mid;',
       '      int k = left;',
@@ -327,21 +293,13 @@ const CODE_SNIPPETS = {
       '        }',
       '        k++;',
       '      }',
-      '      while (i < mid) {',
-      '        arr[k] = temp[i];',
-      '        i++; k++;',
-      '      }',
-      '      while (j < right) {',
-      '        arr[k] = temp[j];',
-      '        j++; k++;',
-      '      }',
+      '      while (i < mid) arr[k++] = temp[i++];',
+      '      while (j < right) arr[k++] = temp[j++];',
       '    }',
       '    width *= 2;',
       '  }',
       '  printf("Terurut: ");',
-      '  for (int i = 0; i < n; i++) {',
-      '    printf("%d ", arr[i]);',
-      '  }',
+      '  for (int i = 0; i < n; i++) printf("%d ", arr[i]);',
       '  printf("\\n");',
       '  return 0;',
       '}'
@@ -419,6 +377,326 @@ const CODE_SNIPPETS = {
       '  return 0;',
       '}'
     ]
+  },
+  linear: {
+    pseudo: [
+      'procedure linearSearch(A, target):',
+      '  n = length(A)',
+      '  for i = 0 to n - 1:',
+      '    if A[i] == target:',
+      '      return i',
+      '  return -1'
+    ],
+    python: [
+      'def linear_search(arr, target):',
+      '    n = len(arr)',
+      '    for i in range(n):',
+      '        if arr[i] == target:',
+      '            return i',
+      '    return -1'
+    ],
+    cpp: [
+      'int linearSearch(vector<int>& arr, int target) {',
+      '  int n = arr.size();',
+      '  for (int i = 0; i < n; i++) {',
+      '    if (arr[i] == target) {',
+      '      return i;',
+      '    }',
+      '  }',
+      '  return -1;',
+      '}'
+    ],
+    c: [
+      '#include <stdio.h>',
+      'int main() {',
+      '  int arr[] = {64, 34, 25, 12, 22, 11, 90};',
+      '  int n = 7;',
+      '  int target = 12;',
+      '  for (int i = 0; i < n; i++) {',
+      '    if (arr[i] == target) {',
+      '      printf("%d ketemu di indeks %d\\n", target, i);',
+      '      return 0;',
+      '    }',
+      '  }',
+      '  printf("%d tidak ditemukan\\n", target);',
+      '  return 0;',
+      '}'
+    ]
+  },
+  quick: {
+    pseudo: [
+      'procedure quickSort(A, low, high):',
+      '  if low >= high: return',
+      '  pivotIndex = partition(A, low, high)',
+      '  quickSort(A, low, pivotIndex - 1)',
+      '  quickSort(A, pivotIndex + 1, high)',
+      'procedure partition(A, low, high):',
+      '  pivot = A[high]',
+      '  i = low - 1',
+      '  for j = low to high - 1:',
+      '    if A[j] <= pivot:',
+      '      i = i + 1',
+      '      swap(A[i], A[j])',
+      '  swap(A[i + 1], A[high])',
+      '  return i + 1'
+    ],
+    python: [
+      'def quick_sort(arr, low, high):',
+      '    if low >= high:',
+      '        return',
+      '    pivot_index = partition(arr, low, high)',
+      '    quick_sort(arr, low, pivot_index - 1)',
+      '    quick_sort(arr, pivot_index + 1, high)',
+      '',
+      'def partition(arr, low, high):',
+      '    pivot = arr[high]',
+      '    i = low - 1',
+      '    for j in range(low, high):',
+      '        if arr[j] <= pivot:',
+      '            i += 1',
+      '            arr[i], arr[j] = arr[j], arr[i]',
+      '    arr[i + 1], arr[high] = arr[high], arr[i + 1]',
+      '    return i + 1'
+    ],
+    cpp: [
+      'int partition(vector<int>& arr, int low, int high);',
+      'void quickSort(vector<int>& arr, int low, int high) {',
+      '  if (low >= high) return;',
+      '  int pivotIndex = partition(arr, low, high);',
+      '  quickSort(arr, low, pivotIndex - 1);',
+      '  quickSort(arr, pivotIndex + 1, high);',
+      '}',
+      'int partition(vector<int>& arr, int low, int high) {',
+      '  int pivot = arr[high];',
+      '  int i = low - 1;',
+      '  for (int j = low; j < high; j++) {',
+      '    if (arr[j] <= pivot) {',
+      '      i++;',
+      '      swap(arr[i], arr[j]);',
+      '    }',
+      '  }',
+      '  swap(arr[i + 1], arr[high]);',
+      '  return i + 1;',
+      '}'
+    ],
+    c: [
+      '#include <stdio.h>',
+      'int partition(int arr[], int low, int high) {',
+      '  int pivot = arr[high];',
+      '  int i = low - 1;',
+      '  for (int j = low; j < high; j++) {',
+      '    if (arr[j] <= pivot) {',
+      '      i++;',
+      '      int temp = arr[i];',
+      '      arr[i] = arr[j];',
+      '      arr[j] = temp;',
+      '    }',
+      '  }',
+      '  int temp = arr[i + 1];',
+      '  arr[i + 1] = arr[high];',
+      '  arr[high] = temp;',
+      '  return i + 1;',
+      '}',
+      'void quickSort(int arr[], int low, int high) {',
+      '  if (low >= high) return;',
+      '  int pivotIndex = partition(arr, low, high);',
+      '  quickSort(arr, low, pivotIndex - 1);',
+      '  quickSort(arr, pivotIndex + 1, high);',
+      '}',
+      'int main() {',
+      '  int arr[] = {64, 34, 25, 12, 22, 11, 90};',
+      '  int n = 7;',
+      '  quickSort(arr, 0, n - 1);',
+      '  printf("Terurut: ");',
+      '  for (int i = 0; i < n; i++) printf("%d ", arr[i]);',
+      '  printf("\\n");',
+      '  return 0;',
+      '}'
+    ]
+  },
+  heap: {
+    pseudo: [
+      'procedure heapSort(A):',
+      '  n = length(A)',
+      '  for i = n / 2 - 1 downto 0:',
+      '    heapify(A, n, i)',
+      '  for end = n - 1 downto 1:',
+      '    swap(A[0], A[end])',
+      '    heapify(A, end, 0)',
+      'procedure heapify(A, n, i):',
+      '  largest = i',
+      '  left = 2 * i + 1',
+      '  right = 2 * i + 2',
+      '  if left < n and A[left] > A[largest]:',
+      '    largest = left',
+      '  if right < n and A[right] > A[largest]:',
+      '    largest = right',
+      '  if largest != i:',
+      '    swap(A[i], A[largest])',
+      '    heapify(A, n, largest)'
+    ],
+    python: [
+      'def heap_sort(arr):',
+      '    n = len(arr)',
+      '    for i in range(n // 2 - 1, -1, -1):',
+      '        heapify(arr, n, i)',
+      '    for end in range(n - 1, 0, -1):',
+      '        arr[0], arr[end] = arr[end], arr[0]',
+      '        heapify(arr, end, 0)',
+      '    return arr',
+      '',
+      'def heapify(arr, n, i):',
+      '    largest = i',
+      '    left = 2 * i + 1',
+      '    right = 2 * i + 2',
+      '    if left < n and arr[left] > arr[largest]:',
+      '        largest = left',
+      '    if right < n and arr[right] > arr[largest]:',
+      '        largest = right',
+      '    if largest != i:',
+      '        arr[i], arr[largest] = arr[largest], arr[i]',
+      '        heapify(arr, n, largest)'
+    ],
+    cpp: [
+      'void heapify(vector<int>& arr, int n, int i);',
+      'void heapSort(vector<int>& arr) {',
+      '  int n = arr.size();',
+      '  for (int i = n / 2 - 1; i >= 0; i--) {',
+      '    heapify(arr, n, i);',
+      '  }',
+      '  for (int end = n - 1; end > 0; end--) {',
+      '    swap(arr[0], arr[end]);',
+      '    heapify(arr, end, 0);',
+      '  }',
+      '}',
+      'void heapify(vector<int>& arr, int n, int i) {',
+      '  int largest = i;',
+      '  int left = 2 * i + 1;',
+      '  int right = 2 * i + 2;',
+      '  if (left < n && arr[left] > arr[largest]) {',
+      '    largest = left;',
+      '  }',
+      '  if (right < n && arr[right] > arr[largest]) {',
+      '    largest = right;',
+      '  }',
+      '  if (largest != i) {',
+      '    swap(arr[i], arr[largest]);',
+      '    heapify(arr, n, largest);',
+      '  }',
+      '}'
+    ],
+    c: [
+      '#include <stdio.h>',
+      'void heapify(int arr[], int n, int i) {',
+      '  int largest = i;',
+      '  if (2 * i + 1 < n && arr[2 * i + 1] > arr[largest]) {',
+      '    largest = 2 * i + 1;',
+      '  }',
+      '  if (2 * i + 2 < n && arr[2 * i + 2] > arr[largest]) {',
+      '    largest = 2 * i + 2;',
+      '  }',
+      '  if (largest != i) {',
+      '    int temp = arr[i];',
+      '    arr[i] = arr[largest];',
+      '    arr[largest] = temp;',
+      '    heapify(arr, n, largest);',
+      '  }',
+      '}',
+      'void heapSort(int arr[], int n) {',
+      '  for (int i = n / 2 - 1; i >= 0; i--) {',
+      '    heapify(arr, n, i);',
+      '  }',
+      '  for (int end = n - 1; end > 0; end--) {',
+      '    int temp = arr[0];',
+      '    arr[0] = arr[end];',
+      '    arr[end] = temp;',
+      '    heapify(arr, end, 0);',
+      '  }',
+      '}',
+      'int main() {',
+      '  int arr[] = {64, 34, 25, 12, 22, 11, 90};',
+      '  int n = 7;',
+      '  heapSort(arr, n);',
+      '  printf("Terurut: ");',
+      '  for (int i = 0; i < n; i++) printf("%d ", arr[i]);',
+      '  printf("\\n");',
+      '  return 0;',
+      '}'
+    ]
+  },
+  shell: {
+    pseudo: [
+      'procedure shellSort(A):',
+      '  n = length(A)',
+      '  gap = n / 2',
+      '  while gap > 0:',
+      '    for i = gap to n - 1:',
+      '      key = A[i]',
+      '      j = i',
+      '      while j >= gap and A[j - gap] > key:',
+      '        A[j] = A[j - gap]',
+      '        j = j - gap',
+      '      A[j] = key',
+      '    gap = gap / 2',
+      '  return A'
+    ],
+    python: [
+      'def shell_sort(arr):',
+      '    n = len(arr)',
+      '    gap = n // 2',
+      '    while gap > 0:',
+      '        for i in range(gap, n):',
+      '            key = arr[i]',
+      '            j = i',
+      '            while j >= gap and arr[j - gap] > key:',
+      '                arr[j] = arr[j - gap]',
+      '                j -= gap',
+      '            arr[j] = key',
+      '        gap //= 2',
+      '    return arr'
+    ],
+    cpp: [
+      'void shellSort(vector<int>& arr) {',
+      '  int n = arr.size();',
+      '  int gap = n / 2;',
+      '  while (gap > 0) {',
+      '    for (int i = gap; i < n; i++) {',
+      '      int key = arr[i];',
+      '      int j = i;',
+      '      while (j >= gap && arr[j - gap] > key) {',
+      '        arr[j] = arr[j - gap];',
+      '        j -= gap;',
+      '      }',
+      '      arr[j] = key;',
+      '    }',
+      '    gap /= 2;',
+      '  }',
+      '}'
+    ],
+    c: [
+      '#include <stdio.h>',
+      'int main() {',
+      '  int arr[] = {64, 34, 25, 12, 22, 11, 90};',
+      '  int n = 7;',
+      '  int gap = n / 2;',
+      '  while (gap > 0) {',
+      '    for (int i = gap; i < n; i++) {',
+      '      int key = arr[i];',
+      '      int j = i;',
+      '      while (j >= gap && arr[j - gap] > key) {',
+      '        arr[j] = arr[j - gap];',
+      '        j -= gap;',
+      '      }',
+      '      arr[j] = key;',
+      '    }',
+      '    gap /= 2;',
+      '  }',
+      '  printf("Terurut: ");',
+      '  for (int i = 0; i < n; i++) printf("%d ", arr[i]);',
+      '  printf("\\n");',
+      '  return 0;',
+      '}'
+    ]
   }
 };
 
@@ -436,31 +714,55 @@ const LINE = {
     pseudo: { start: 0, passStart: 2, comp: 5, swap: [6, 7], passEnd: 8, done: 9 },
     python: { start: 0, passStart: 2, comp: 5, swap: [6, 7], passEnd: 8, done: 9 },
     cpp: { start: 0, passStart: 2, comp: 5, swap: [6, 7], passEnd: 10, done: 12 },
-    c: { start: 1, passStart: 10, comp: 13, swap: [14, 15, 16, 17], passEnd: 20, done: 27 }
+    c: { start: 1, passStart: 4, comp: 7, swap: [8, 9, 10, 11], passEnd: 14, done: 19 }
   },
   selection: {
     pseudo: { start: 0, passStart: 2, comp: 5, min: 6, swap: 8, passEnd: 7, done: 9 },
     python: { start: 0, passStart: 2, comp: 5, min: 6, swap: 8, passEnd: 7, done: 9 },
     cpp: { start: 0, passStart: 2, comp: 5, min: 6, swap: 10, passEnd: 9, done: 13 },
-    c: { start: 1, passStart: 10, comp: 13, min: 14, swap: [18, 19, 20], passEnd: 17, done: 28 }
+    c: { start: 1, passStart: 4, comp: 7, min: 8, swap: [12, 13, 14], passEnd: 11, done: 20 }
   },
   insertion: {
     pseudo: { start: 0, passStart: [2, 3], comp: 5, shift: [6, 7], insert: 8, done: 9 },
     python: { start: 0, passStart: [2, 3], comp: 5, shift: [6, 7], insert: 8, done: 9 },
     cpp: { start: 0, passStart: [2, 3], comp: 5, shift: [6, 7], insert: 9, done: 11 },
-    c: { start: 1, passStart: [10, 11], comp: 13, shift: [14, 15], insert: 17, done: 24 }
+    c: { start: 1, passStart: [4, 5], comp: 7, shift: [8, 9], insert: 11, done: 16 }
   },
   merge: {
     pseudo: { start: 0, passStart: 3, segment: 7, comp: 14, swap: [14, 15, 16, 17, 18, 19], done: 9 },
     python: { start: 0, passStart: 3, segment: 7, comp: 15, swap: [15, 16, 17, 18, 19, 20, 21, 22, 23], done: 9 },
     cpp: { start: 1, passStart: 4, segment: 8, comp: 17, swap: [17, 18, 19, 20, 21, 22, 23, 24, 25], done: 12 },
-    c: { start: 1, passStart: 11, segment: 12, comp: 26, swap: [26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 37, 39, 40, 41], done: 51 }
+    c: { start: 1, passStart: 5, segment: 6, comp: 16, swap: [16, 17, 18, 19, 20, 21, 22, 23, 25, 26], done: 33 }
   },
   binary: {
     pseudo: { start: 0, passStart: [2, 3], comp: 6, swap: 7, done: 12 },
     python: { start: 0, passStart: [2, 3], comp: 6, swap: 7, done: 12 },
     cpp: { start: 0, passStart: [2, 3], comp: 6, swap: 7, done: 15 },
     c: { start: 1, passStart: [5, 6], comp: 9, swap: 10, done: 19 }
+  },
+  linear: {
+    pseudo: { start: 0, passStart: 2, comp: 3, swap: 4, done: 5 },
+    python: { start: 0, passStart: 2, comp: 3, swap: 4, done: 5 },
+    cpp: { start: 0, passStart: 2, comp: 3, swap: 4, done: 7 },
+    c: { start: 1, passStart: 5, comp: 6, swap: 7, done: 12 }
+  },
+  quick: {
+    pseudo: { start: 0, segment: 2, comp: 9, swap: [11, 12], done: 13 },
+    python: { start: 0, segment: 3, comp: 11, swap: [13, 14], done: 15 },
+    cpp: { start: 1, segment: 3, comp: 11, swap: [13, 15], done: 17 },
+    c: { start: 23, segment: 19, comp: 5, swap: [7, 8, 9, 12, 13, 14], done: 30 }
+  },
+  heap: {
+    pseudo: { start: 0, segment: 2, comp: [11, 12, 13, 14], swap: [5, 16], done: 17 },
+    python: { start: 0, segment: 2, comp: [13, 14, 15, 16], swap: [5, 18], done: 19 },
+    cpp: { start: 1, segment: 3, comp: [15, 16, 18, 19], swap: [7, 22], done: 25 },
+    c: { start: 27, segment: 17, comp: [3, 4, 6, 7], swap: [10, 11, 12, 21, 22, 23], done: 34 }
+  },
+  shell: {
+    pseudo: { start: 0, segment: 3, comp: 7, shift: [8, 9], insert: 10, done: 12 },
+    python: { start: 0, segment: 3, comp: 7, shift: [8, 9], insert: 10, done: 12 },
+    cpp: { start: 0, segment: 3, comp: 7, shift: [8, 9], insert: 11, done: 15 },
+    c: { start: 1, segment: 5, comp: 9, shift: [10, 11], insert: 13, done: 20 }
   }
 };
 
@@ -485,8 +787,29 @@ const MODULES = {
     lead: 'Array digabungkan dari potongan-potongan kecil yang terurut — mulai lebar 1, lalu 2, 4, dan seterusnya sampai tersusun penuh.',
     worst: 'O(n log n)', best: 'O(n log n)', space: 'O(n)', passLabel: 'Lebar', swapLabel: 'Penyalinan'
   },
+  linear: {
+    num: '06', title: 'Linear Search',
+    lead: 'Pencarian berurutan dari kiri ke kanan: setiap elemen diperiksa satu per satu sampai data yang dicari ditemukan.',
+    worst: 'O(n)', best: 'O(1)', space: 'O(1)', passLabel: 'Langkah', swapLabel: 'Ketemu',
+    legend: { def: 'Belum diperiksa', comp: 'Diperiksa', swap: 'Ketemu', sorted: 'Sudah diperiksa' }
+  },
+  quick: {
+    num: '07', title: 'Quick Sort',
+    lead: 'Pilih satu elemen sebagai pivot, kelompokkan elemen yang lebih kecil di kirinya dan yang lebih besar di kanannya, lalu ulangi secara rekursif di kedua sisi.',
+    worst: 'O(n²)', best: 'O(n log n)', space: 'O(log n)', passLabel: 'Pass', swapLabel: 'Pertukaran'
+  },
+  heap: {
+    num: '08', title: 'Heap Sort',
+    lead: 'Susun array menjadi max-heap, lalu berulang kali pindahkan elemen terbesar ke ujung yang sudah terurut dan perbaiki heap-nya.',
+    worst: 'O(n log n)', best: 'O(n log n)', space: 'O(1)', passLabel: 'Pass', swapLabel: 'Pertukaran'
+  },
+  shell: {
+    num: '09', title: 'Shell Sort',
+    lead: 'Varian insertion sort dengan gap: bandingkan dan geser elemen yang berjarak gap, lalu kecilkan gap sampai 1.',
+    worst: 'O(n²)', best: 'O(n log n)', space: 'O(1)', passLabel: 'Gap', swapLabel: 'Penggeseran'
+  },
   binary: {
-    num: '05', title: 'Binary Search',
+    num: '10', title: 'Binary Search',
     lead: 'Pencarian pada array yang sudah terurut: wilayah pencarian dibagi dua setiap langkah sampai data ditemukan atau wilayahnya habis.',
     worst: 'O(log n)', best: 'O(1)', space: 'O(1)', passLabel: 'Langkah', swapLabel: 'Ketemu',
     legend: { def: 'Di luar wilayah', comp: 'Titik tengah (mid)', swap: 'Ketemu', sorted: 'Terurut' }
@@ -534,6 +857,10 @@ const MENU = [
     { id: 'selection', label: 'Selection Sort', algo: 'selection' },
     { id: 'insertion', label: 'Insertion Sort', algo: 'insertion' },
     { id: 'merge', label: 'Merge Sort', algo: 'merge' },
+    { id: 'linear', label: 'Linear Search', algo: 'linear' },
+    { id: 'quick', label: 'Quick Sort', algo: 'quick' },
+    { id: 'heap', label: 'Heap Sort', algo: 'heap' },
+    { id: 'shell', label: 'Shell Sort', algo: 'shell' },
     { id: 'binary', label: 'Binary Search', algo: 'binary' }
   ] },
   { group: 'Memori & Pointer', items: [
@@ -1837,12 +2164,188 @@ function generateBinarySearchFrames(initialArray) {
   return frames;
 }
 
+function generateLinearSearchFrames(initialArray) {
+  const f = makeFrameFactory(initialArray);
+  const { arr, frames } = f;
+  const n = arr.length;
+  const target = arr.includes(42) ? 42 : arr[Math.floor(n / 2)];
+  let found = -1;
+  let compCount = 0;
+
+  f.push('start', 0, `Cari data ${target} secara berurutan dari indeks 0 sampai ${n - 1}.`);
+
+  for (let i = 0; i < n; i++) {
+    f.bumpComp();
+    compCount++;
+    if (arr[i] === target) {
+      f.push('comp', i + 1, `Periksa indeks ${i} (nilai ${arr[i]}). Sama dengan target ${target}!`, [i]);
+      found = i;
+      f.bumpSwap();
+      break;
+    }
+    f.push('comp', i + 1, `Periksa indeks ${i} (nilai ${arr[i]}). Bukan target ${target}, lanjut ke berikutnya.`, [i]);
+    f.markSorted(i);
+  }
+
+  if (found >= 0) {
+    f.push('swap', found + 1, `Ketemu! Data ${target} berada pada indeks ${found}.`, [], [found]);
+  }
+  frames.push({
+    array: [...arr], compare: [], swap: [], sorted: [...f.sorted],
+    pass: compCount, comp: compCount, swaps: found >= 0 ? 1 : 0,
+    kind: 'done',
+    caption: found >= 0
+      ? `Selesai! Data ${target} ditemukan pada indeks ${found} setelah ${compCount} kali pemeriksaan.`
+      : `Selesai! Data ${target} tidak ditemukan.`
+  });
+  return frames;
+}
+
+function generateQuickSortFrames(initialArray) {
+  const f = makeFrameFactory(initialArray);
+  const { arr } = f;
+  const n = arr.length;
+  let maxDepth = 1;
+
+  f.push('start', 0, `Array awal dengan ${n} elemen siap diurutkan menggunakan Quick Sort.`);
+
+  const qs = (low, high, depth) => {
+    if (low >= high) return;
+    maxDepth = Math.max(maxDepth, depth + 1);
+    const pivotVal = arr[high];
+    f.push('segment', depth + 1, `Pilih pivot ${pivotVal} (indeks ${high}). Kelompokkan elemen <= pivot ke kiri.`, [high], [], [low, high]);
+
+    let i = low - 1;
+    for (let j = low; j < high; j++) {
+      f.bumpComp();
+      const le = arr[j] <= pivotVal;
+      f.push('comp', depth + 1,
+        `Bandingkan ${arr[j]} dengan pivot ${pivotVal}.` + (le ? ` ${arr[j]} <= pivot, termasuk kelompok kiri.` : ` ${arr[j]} > pivot, tetap di kanan.`),
+        [j, high], [], [low, high]);
+      if (le) {
+        i++;
+        if (i !== j) {
+          const a = arr[i];
+          const b = arr[j];
+          [arr[i], arr[j]] = [b, a];
+          f.bumpSwap();
+          f.push('swap', depth + 1, `Tukar ${b} ke posisi kelompok kiri indeks ${i} dengan ${a}.`, [], [i, j], [low, high]);
+        }
+      }
+    }
+
+    [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+    f.bumpSwap();
+    f.markSorted(i + 1);
+    f.push('swap', depth + 1, `Letakkan pivot ${pivotVal} pada posisi akhirnya di indeks ${i + 1}.`, [], [i + 1, high], [low, high]);
+
+    qs(low, i, depth + 1);
+    qs(i + 2, high, depth + 1);
+  };
+
+  qs(0, n - 1, 0);
+  return f.finish(maxDepth);
+}
+
+function generateHeapSortFrames(initialArray) {
+  const f = makeFrameFactory(initialArray);
+  const { arr } = f;
+  const n = arr.length;
+
+  f.push('start', 0, `Array awal dengan ${n} elemen siap diurutkan menggunakan Heap Sort.`);
+
+  const heapify = (size, i, pass) => {
+    let idx = i;
+    while (true) {
+      let largest = idx;
+      const left = 2 * idx + 1;
+      const right = 2 * idx + 2;
+
+      if (left < size) {
+        f.bumpComp();
+        const isLeft = arr[left] > arr[largest];
+        f.push('comp', pass, `Anak kiri ${arr[left]} (indeks ${left}) dibandingkan dengan ${arr[largest]} (indeks ${largest}).` + (isLeft ? ` Anak kiri lebih besar.` : ''), [largest, left]);
+        if (isLeft) largest = left;
+      }
+      if (right < size) {
+        f.bumpComp();
+        const isRight = arr[right] > arr[largest];
+        f.push('comp', pass, `Anak kanan ${arr[right]} (indeks ${right}) dibandingkan dengan ${arr[largest]} (indeks ${largest}).` + (isRight ? ` Anak kanan lebih besar.` : ''), [largest, right]);
+        if (isRight) largest = right;
+      }
+      if (largest === idx) break;
+
+      const a = arr[idx];
+      const b = arr[largest];
+      [arr[idx], arr[largest]] = [b, a];
+      f.bumpSwap();
+      f.push('swap', pass, `Tukar ${a} dengan ${b} — elemen terbesar turun ke indeks ${largest}.`, [], [idx, largest]);
+      idx = largest;
+    }
+  };
+
+  for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+    f.push('segment', 1, `Bangun max-heap mulai dari indeks ${i} (nilai ${arr[i]}).`, [i]);
+    heapify(n, i, 1);
+  }
+
+  for (let end = n - 1; end > 0; end--) {
+    const pass = n - end;
+    const top = arr[0];
+    [arr[0], arr[end]] = [arr[end], arr[0]];
+    f.bumpSwap();
+    f.markSorted(end);
+    f.push('swap', pass, `Pindahkan elemen terbesar ${top} ke indeks akhir ${end}, lalu perbaiki heap dari ukuran ${end}.`, [], [0, end]);
+    heapify(end, 0, pass);
+  }
+
+  return f.finish(Math.max(1, n - 1));
+}
+
+function generateShellSortFrames(initialArray) {
+  const f = makeFrameFactory(initialArray);
+  const { arr } = f;
+  const n = arr.length;
+
+  f.push('start', 0, `Array awal dengan ${n} elemen siap diurutkan menggunakan Shell Sort.`);
+
+  for (let gap = Math.floor(n / 2); gap > 0; gap = Math.floor(gap / 2)) {
+    f.push('segment', gap, `Gap = ${gap}: bandingkan elemen yang berjarak ${gap} satu sama lain.`);
+
+    for (let i = gap; i < n; i++) {
+      const key = arr[i];
+      let j = i;
+      while (j >= gap) {
+        f.bumpComp();
+        const greater = arr[j - gap] > key;
+        f.push('comp', gap, `Bandingkan key ${key} dengan ${arr[j - gap]} di indeks ${j - gap} (berjarak ${gap}).`, [j - gap, j]);
+        if (!greater) break;
+        const shifted = arr[j - gap];
+        arr[j] = shifted;
+        f.bumpSwap();
+        f.push('shift', gap, `${shifted} digeser sejauh gap ke indeks ${j}.`, [], [j - gap, j]);
+        j -= gap;
+      }
+      arr[j] = key;
+      if (j !== i) {
+        f.push('insert', gap, `Letakkan key ${key} di indeks ${j}.`, [], [j]);
+      }
+    }
+  }
+
+  return f.finish(Math.max(1, Math.floor(n / 2)));
+}
+
 const GENERATORS = {
   bubble: generateBubbleSortFrames,
   selection: generateSelectionSortFrames,
   insertion: generateInsertionSortFrames,
   merge: generateMergeSortFrames,
-  binary: generateBinarySearchFrames
+  binary: generateBinarySearchFrames,
+  linear: generateLinearSearchFrames,
+  quick: generateQuickSortFrames,
+  heap: generateHeapSortFrames,
+  shell: generateShellSortFrames
 };
 
 function activeLinesFor(kind, lang = state.lang, algo = state.algo) {
