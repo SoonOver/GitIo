@@ -25,17 +25,16 @@
           <p class="subtitle">Visualisasi Interaktif Berbasis Kode</p>
         </div>
       </div>
-      <nav class="module-nav" aria-label="Daftar Materi">
-        <button class="nav-pill active" type="button" data-algo="bubble">01. Bubble Sort</button>
-        <button class="nav-pill" type="button" data-algo="selection">02. Selection Sort</button>
-        <button class="nav-pill" type="button" data-algo="insertion">03. Insertion Sort</button>
-        <button class="nav-pill" type="button" data-algo="merge">04. Merge Sort</button>
-      </nav>
     </div>
   </header>
 
+  <div class="layout">
+    <aside class="sidebar" aria-label="Menu materi">
+      <nav id="side-menu" class="side-menu"></nav>
+    </aside>
+
   <main class="container">
-    <section class="intro-bar">
+    <section class="intro-bar" id="player-intro">
       <div>
         <span class="tag" id="module-tag">Modul 01 • Sorting</span>
         <h2 id="module-title">Bubble Sort</h2>
@@ -59,7 +58,7 @@
       </div>
     </section>
 
-    <section class="workspace-grid">
+    <section class="workspace-grid" id="player-workspace">
       <!-- Video-like Animation Player -->
       <div class="player-card">
         <div class="player-header">
@@ -113,10 +112,10 @@
             </div>
 
             <div class="legend">
-              <span class="legend-item"><i class="dot dot-default"></i>Belum urut</span>
-              <span class="legend-item"><i class="dot dot-compare"></i>Bandingkan</span>
-              <span class="legend-item"><i class="dot dot-swap"></i>Tukar</span>
-              <span class="legend-item"><i class="dot dot-sorted"></i>Terurut</span>
+              <span class="legend-item"><i class="dot dot-default"></i><span id="legend-default">Belum urut</span></span>
+              <span class="legend-item"><i class="dot dot-compare"></i><span id="legend-compare">Bandingkan</span></span>
+              <span class="legend-item"><i class="dot dot-swap"></i><span id="legend-swap">Tukar</span></span>
+              <span class="legend-item"><i class="dot dot-sorted"></i><span id="legend-sorted">Terurut</span></span>
             </div>
 
             <div class="speed-control">
@@ -148,7 +147,36 @@
         <pre class="code-block" id="code-block"></pre>
       </aside>
     </section>
+
+    <section id="view-lesson" hidden>
+      <div class="lesson-head">
+        <span class="tag" id="lesson-tag">Materi</span>
+        <h2 id="lesson-title">Judul Materi</h2>
+        <p class="lead" id="lesson-lead"></p>
+      </div>
+
+      <div class="lesson-card">
+        <h3>Poin Kunci</h3>
+        <ul class="lesson-points" id="lesson-points"></ul>
+      </div>
+
+      <div class="lesson-card">
+        <div class="lesson-code-head">
+          <h3 id="lesson-code-title">Contoh Kode</h3>
+          <span class="lang-badge c" id="lesson-code-badge">Bahasa C</span>
+        </div>
+        <pre class="code-block lesson-code" id="lesson-code"></pre>
+      </div>
+
+      <div class="lesson-note" id="lesson-note" hidden></div>
+
+      <div class="lesson-nav">
+        <button class="btn btn-secondary lesson-prev" id="lesson-prev" type="button">← Sebelumnya</button>
+        <button class="btn btn-primary lesson-next" id="lesson-next" type="button">Berikutnya →</button>
+      </div>
+    </section>
   </main>
+  </div>
 
   <footer class="footer">
     <p>Materi Pembelajaran Perancangan Algoritma &amp; Pemrograman • Siap deploy ke GitHub Pages</p>
