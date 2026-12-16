@@ -2045,7 +2045,141 @@ function renderMenu() {
   });
 }
 
+let animState = null;
+
+function buildAnimSteps(ls, pointText, pointIdx) {
+  const skipWords = new Set(['int', 'char', 'float', 'double', 'void', 'bool', 'if', 'else', 'for', 'while', 'do', 'return', 'break', 'continue', 'switch', 'case', 'default', 'sizeof', 'printf', 'scanf', 'include', 'main', 'true', 'false']);
+  const steps = [];
+  ls.code.forEach((line, idx) => {
+    const t = line.trim();
+    if (!t || t === '{' || t === '}') return;
+    steps.push({ codeIdx: idx, line: t });
+  });
+  if (!steps.length) return [{ codeIdx: 0, caption: pointText, values: [], tokens: [] }];
+  const start = Math.min(pointIdx, steps.length - 1);
+  return steps.slice(start).map((s, k) => {
+    const codeOnly = s.line.split('//')[0].replace(/"[^"]*"/g, '""');
+    const values = (codeOnly.match(/-?\d+(?:\.\d+)?/g) || []).slice(0, 8).map(Number);
+    const tokens = [...new Set(codeOnly.match(/[A-Za-z_]\w*/g) || [])].filter((w) => !skipWords.has(w)).slice(0, 6);
+    return { codeIdx: s.codeIdx, caption: k === 0 ? pointText : `Kode: ${s.line}`, values, tokens };
+  });
+}
+
+function renderAnimStep() {
+  const a = animState;
+  if (!a) return;
+  const step = a.steps[a.step];
+  a.captionEl.textContent = step.caption;
+
+  if (step.values.length) {
+    const max = Math.max(...step.values.map((v) => Math.abs(v)), 1);
+    a.stageEl.innerHTML = step.values.map((v, i) => {
+      const h = Math.max(16, Math.round((Math.abs(v) / max) * 100));
+      const cls = i === step.values.length - 1 ? 'anim-bar new' : 'anim-bar';
+      return `<div class="anim-bar-wrap"><div class="${cls}" style="height:${h}%"></div><span>${v}</span></div>`;
+    }).join('');
+  } else {
+    a.stageEl.innerHTML = step.tokens.length
+      ? step.tokens.map((t, i) => `<span class="anim-chip${i === step.tokens.length - 1 ? ' new' : ''}">${escapeHtml(t)}</span>`).join('')
+      : '<span class="anim-chip new">(langkah kode)</span>';
+  }
+
+  a.countEl.textContent = `${a.step + 1} / ${a.steps.length}`;
+  a.fillEl.style.width = `${Math.round(((a.step + 1) / a.steps.length) * 100)}%`;
+  a.playBtn.textContent = a.playing ? '⏸ Jeda' : (a.step >= a.steps.length - 1 && a.step > 0 ? '↺ Ulangi' : '▶ Putar');
+
+  Array.from(els.lessonCode.children).forEach((el, i) => {
+    el.classList.toggle('active', i === step.codeIdx);
+  });
+}
+
+function stopAnimTimer() {
+  if (animState && animState.timer) {
+    clearInterval(animState.timer);
+    animState.timer = null;
+  }
+  if (animState) animState.playing = false;
+}
+
+function playAnim() {
+  const a = animState;
+  if (!a) return;
+  if (a.step >= a.steps.length - 1) a.step = 0;
+  stopAnimTimer();
+  a.playing = true;
+  renderAnimStep();
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  a.timer = setInterval(() => {
+    if (!animState || animState !== a) return;
+    if (a.step < a.steps.length - 1) {
+      a.step++;
+      renderAnimStep();
+    } else {
+      stopAnimTimer();
+      renderAnimStep();
+    }
+  }, reduced ? 1800 : 1100);
+}
+
+function closeAnim() {
+  if (!animState) return;
+  const a = animState;
+  stopAnimTimer();
+  a.panel.hidden = true;
+  a.li.classList.remove('point-active');
+  a.btn.textContent = '▶ Animasi';
+  a.btn.setAttribute('aria-expanded', 'false');
+  Array.from(els.lessonCode.children).forEach((el) => el.classList.remove('active'));
+  animState = null;
+}
+
+function togglePointAnim(pointIdx, pointText, li, btn, panel, ls) {
+  if (animState && animState.panel === panel) {
+    closeAnim();
+    return;
+  }
+  closeAnim();
+
+  panel.innerHTML = `
+    <div class="anim-stage"></div>
+    <p class="anim-caption" aria-live="polite"></p>
+    <div class="anim-controls">
+      <button type="button" class="btn btn-secondary anim-play">▶ Putar</button>
+      <button type="button" class="btn btn-secondary anim-replay">↺ Awal</button>
+      <button type="button" class="btn btn-secondary anim-close">Tutup</button>
+      <div class="anim-progress"><span class="anim-fill"></span></div>
+      <span class="anim-count mono"></span>
+    </div>`;
+  panel.hidden = false;
+  li.classList.add('point-active');
+  btn.textContent = '■ Tutup';
+  btn.setAttribute('aria-expanded', 'true');
+
+  animState = {
+    li, btn, panel, ls,
+    steps: buildAnimSteps(ls, pointText, pointIdx),
+    step: 0, playing: false, timer: null,
+    stageEl: panel.querySelector('.anim-stage'),
+    captionEl: panel.querySelector('.anim-caption'),
+    countEl: panel.querySelector('.anim-count'),
+    fillEl: panel.querySelector('.anim-fill'),
+    playBtn: panel.querySelector('.anim-play')
+  };
+  panel.querySelector('.anim-play').addEventListener('click', () => {
+    if (animState.playing) { stopAnimTimer(); renderAnimStep(); }
+    else playAnim();
+  });
+  panel.querySelector('.anim-replay').addEventListener('click', () => {
+    animState.step = 0;
+    playAnim();
+  });
+  panel.querySelector('.anim-close').addEventListener('click', closeAnim);
+
+  playAnim();
+}
+
 function showTopic(id) {
+  closeAnim();
   const item = FLAT_MENU.find((it) => it.id === id);
   if (!item) return;
   currentTopic = id;
@@ -2071,7 +2205,27 @@ function showTopic(id) {
   els.lessonTag.textContent = item.group;
   els.lessonTitle.textContent = ls.title;
   els.lessonLead.textContent = ls.lead;
-  els.lessonPoints.innerHTML = ls.points.map((p) => `<li>${escapeHtml(p)}</li>`).join('');
+  els.lessonPoints.innerHTML = '';
+  ls.points.forEach((p, idx) => {
+    const li = document.createElement('li');
+    li.className = 'point-item';
+    const textEl = document.createElement('span');
+    textEl.className = 'point-text';
+    textEl.textContent = p;
+    const panel = document.createElement('div');
+    panel.className = 'point-anim';
+    panel.hidden = true;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-secondary point-anim-btn';
+    btn.textContent = '▶ Animasi';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', () => togglePointAnim(idx, p, li, btn, panel, ls));
+    li.appendChild(textEl);
+    li.appendChild(btn);
+    li.appendChild(panel);
+    els.lessonPoints.appendChild(li);
+  });
   els.lessonCode.innerHTML = ls.code
     .map((text, idx) => `<div class="code-line"><span class="line-num">${idx + 1}</span><span class="line-text">${highlightLine(text, 'c')}</span></div>`)
     .join('');
