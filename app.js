@@ -37,7 +37,6 @@ const CODE_SNIPPETS = {
     '}'
   ],
   c: [
-    '#include <stdio.h>',
     'int main() {',
     '  int n;',
     '  scanf("%d", &n);',
@@ -70,7 +69,7 @@ const LINE = {
   pseudo: { start: 1, passStart: 3, comp: 6, swap: 7, passEnd: 9, done: 10 },
   python: { start: 1, passStart: 3, comp: 6, swap: 7, passEnd: 9, done: 10 },
   cpp: { start: 1, passStart: 3, comp: 6, swap: 7, passEnd: 10, done: 11 },
-  c: { start: 1, passStart: 9, comp: 11, swap: 12, passEnd: 17, done: 18 }
+  c: { start: 1, passStart: 8, comp: 10, swap: 11, passEnd: 16, done: 17 }
 };
 
 const state = {
