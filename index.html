@@ -53,45 +53,64 @@
   <main class="container">
     <section id="view-home" class="home-view">
       <div class="home-hero">
-        <span class="home-hero-circle" aria-hidden="true"></span>
-        <span class="home-hero-plus plus-tl" aria-hidden="true">+</span>
-        <span class="home-hero-plus plus-mid" aria-hidden="true">+</span>
-        <p class="home-eyebrow">GitIo 1.0 · Semester 1 — Tersedia</p>
-        <h2 class="home-title">GitIo</h2>
-        <p class="home-tagline">
-          <span class="home-jp" lang="ja">力と美のために</span>
-          <em>for the sake of power and beauty</em>
-        </p>
-        <dl class="home-specs">
-          <div>
-            <dt>Mata Kuliah</dt>
-            <dd><span id="home-stat-subjects">7</span> mata kuliah
-              <small>PAP, Analisis Algoritma, Bahasa Indonesia, IMK, Kewarganegaraan, Matematika Diskrit, Pancasila — dari folder Drive perkuliahan.</small>
-            </dd>
+        <span class="home-hero-circle" aria-hidden="true"><i>+</i></span>
+        <div class="home-art" aria-hidden="true"><span class="home-bust"></span></div>
+        <div class="home-hero-in">
+          <div class="home-rail">
+            <div class="home-rail-group">
+              <span class="home-rail-label">Mata Kuliah</span>
+              <div class="home-rail-btns" id="home-rail-subjects"></div>
+            </div>
+            <span class="home-rail-div" aria-hidden="true"></span>
+            <div class="home-rail-group">
+              <span class="home-rail-label">Tema</span>
+              <div class="home-rail-btns">
+                <button type="button" data-home-theme="default">Default</button>
+                <button type="button" data-home-theme="ryoku">Ryoku</button>
+                <button type="button" data-home-theme="light">Terang</button>
+              </div>
+            </div>
           </div>
-          <div>
-            <dt>Topik</dt>
-            <dd><span id="home-stat-topics">—</span> topik
-              <small>Modul bacaan per poin, lengkap dengan tombol animasi di setiap poin kunci.</small>
-            </dd>
+          <p class="home-eyebrow"><img src="assets/ryoku-mark.svg" alt="" /> GitIo — Situs Pembelajaran · Semester 1</p>
+          <h2 class="home-title">GitIo</h2>
+          <p class="home-tagline">
+            <span class="home-jp" lang="ja">力と美のために</span>
+            <em>for the sake of power and beauty</em>
+          </p>
+          <dl class="home-specs">
+            <div>
+              <dt>Mata Kuliah</dt>
+              <dd>Tujuh mata kuliah
+                <small>semua dari folder Drive perkuliahan</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Topik</dt>
+              <dd>Modul bacaan per poin
+                <small>setiap poin punya animasi sendiri</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Animasi</dt>
+              <dd>9 algoritma interaktif</dd>
+            </div>
+            <div>
+              <dt>Bahasa Kode</dt>
+              <dd>Pseudocode · Python · C++ · C</dd>
+            </div>
+          </dl>
+          <div class="home-stats">
+            <div class="home-stat"><strong id="home-stat-subjects">7</strong><span>Mata Kuliah</span></div>
+            <div class="home-stat"><strong id="home-stat-topics">—</strong><span>Topik</span></div>
+            <div class="home-stat"><strong id="home-stat-algos">—</strong><span>Animasi</span></div>
+            <div class="home-stat"><strong>4</strong><span>Bahasa Kode</span></div>
           </div>
-          <div>
-            <dt>Animasi</dt>
-            <dd><span id="home-stat-algos">—</span> algoritma interaktif</dd>
+          <div class="home-cta">
+            <button id="home-cta-start" class="btn btn-primary" type="button">Mulai Belajar</button>
+            <button id="home-cta-algo" class="btn btn-secondary" type="button">Lihat Animasi</button>
           </div>
-          <div>
-            <dt>Bahasa Kode</dt>
-            <dd>Pseudocode · Python · C++ · C</dd>
-          </div>
-        </dl>
-        <div class="home-cta">
-          <button id="home-cta-start" class="btn btn-primary" type="button">Mulai Belajar</button>
-          <button id="home-cta-algo" class="btn btn-secondary" type="button">Lihat Animasi</button>
+          <p class="home-micro"><span aria-hidden="true">★</span> materi semester 1 — bebas dibuka kapan saja</p>
         </div>
-        <p class="home-lead">
-          Materi kuliah semester 1 dalam satu tempat: modul bacaan dan visualisasi
-          algoritma yang tersinkron baris demi baris dengan kode Python, C++, dan C.
-        </p>
       </div>
 
       <div class="home-section">
@@ -288,8 +307,11 @@
           <button class="btn btn-primary preview-close" id="preview-close" type="button">✕ Tutup</button>
         </div>
       </div>
-      <iframe class="preview-frame" id="preview-frame" title="Pratinjau materi dari Google Drive" loading="lazy" allowfullscreen></iframe>
-      <p class="preview-note">Pratinjau dimuat langsung dari Google Drive. Jika file tidak muncul, tekan <strong>Buka di Drive</strong> di atas.</p>
+      <a class="preview-thumb-link" id="preview-full" href="#" target="_blank" rel="noopener" title="Buka pratinjau penuh di tab baru">
+        <img class="preview-thumb" id="preview-thumb" alt="" loading="lazy" referrerpolicy="no-referrer" />
+        <span class="preview-thumb-hint">Halaman pertama file — klik untuk pratinjau penuh di tab baru ↗</span>
+      </a>
+      <p class="preview-note">Gambar pratinjau dimuat langsung dari Google Drive. Pratinjau penuh selalu terbuka di tab baru, halaman ini tidak ikut berpindah.</p>
     </div>
   </div>
 

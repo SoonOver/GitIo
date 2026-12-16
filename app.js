@@ -2469,7 +2469,8 @@ const els = {
   homeStatTopics: document.getElementById('home-stat-topics'),
   homeStatAlgos: document.getElementById('home-stat-algos'),
   previewOverlay: document.getElementById('drive-preview'),
-  previewFrame: document.getElementById('preview-frame'),
+  previewFrame: document.getElementById('preview-thumb'),
+  previewFull: document.getElementById('preview-full'),
   previewTitle: document.getElementById('preview-title'),
   previewOpen: document.getElementById('preview-open'),
   previewClose: document.getElementById('preview-close'),
@@ -2480,6 +2481,9 @@ function applyTheme(theme) {
   const t = ['default', 'ryoku', 'light'].includes(theme) ? theme : 'default';
   if (document.documentElement) document.documentElement.dataset.theme = t;
   if (els.themeSelect) els.themeSelect.value = t;
+  document.querySelectorAll('[data-home-theme]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.homeTheme === t);
+  });
   try {
     localStorage.setItem('pap-theme', t);
   } catch (e) { /* penyimpanan tidak tersedia */ }
@@ -3110,6 +3114,7 @@ function setSubject(id) {
   if (!SUBJECTS.some((s) => s.id === id)) return;
   currentSubject = id;
   renderSubjects();
+  syncHomeRail();
   renderMenu();
   const first = flatMenu()[0];
   if (first) showTopic(first.id);
@@ -3277,11 +3282,16 @@ function togglePointAnim(pointIdx, pointText, li, btn, panel, ls) {
 
 let currentDriveFile = null;
 
-function openDrivePreview() {
+function openDrivePreview(event) {
+  if (event) event.preventDefault();
   if (!currentDriveFile || !els.previewOverlay) return;
   els.previewTitle.textContent = currentDriveFile.name;
   els.previewOpen.href = `https://drive.google.com/file/d/${currentDriveFile.id}/view?usp=sharing`;
-  els.previewFrame.src = `https://drive.google.com/file/d/${currentDriveFile.id}/preview`;
+  if (els.previewFull) els.previewFull.href = `https://drive.google.com/file/d/${currentDriveFile.id}/preview`;
+  if (els.previewFrame) {
+    els.previewFrame.alt = `Pratinjau ${currentDriveFile.name}`;
+    els.previewFrame.src = `https://lh3.googleusercontent.com/d/${currentDriveFile.id}=w1200`;
+  }
   els.previewOverlay.hidden = false;
   if (document.body && document.body.classList) document.body.classList.add('preview-open');
   if (els.previewClose && typeof els.previewClose.focus === 'function') els.previewClose.focus();
@@ -3307,8 +3317,37 @@ function openAlgoTopic(id) {
   showTopic(id);
 }
 
+const HOME_RAIL_SHORT = {
+  pap: 'PAP',
+  analisis: 'Analisis',
+  bahasa: 'B. Indonesia',
+  imk: 'IMK',
+  kewarganegaraan: 'Kewarganegaraan',
+  matdis: 'Matdis',
+  pancasila: 'Pancasila'
+};
+
+function syncHomeRail() {
+  document.querySelectorAll('[data-home-subject]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.homeSubject === currentSubject);
+  });
+}
+
 function renderHome() {
   if (!els.homeSubjects) return;
+  const rail = document.getElementById('home-rail-subjects');
+  if (rail) {
+    rail.innerHTML = '';
+    SUBJECTS.forEach((s) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.homeSubject = s.id;
+      btn.textContent = HOME_RAIL_SHORT[s.id] || s.label;
+      btn.addEventListener('click', () => setSubject(s.id));
+      rail.appendChild(btn);
+    });
+    syncHomeRail();
+  }
   els.homeSubjects.innerHTML = '';
   SUBJECTS.forEach((s, i) => {
     const btn = document.createElement('button');
@@ -3601,6 +3640,9 @@ if (homeCtaStart) {
 }
 const homeCtaAlgo = document.getElementById('home-cta-algo');
 if (homeCtaAlgo) homeCtaAlgo.addEventListener('click', () => openAlgoTopic('bubble'));
+document.querySelectorAll('[data-home-theme]').forEach((b) => {
+  b.addEventListener('click', () => applyTheme(b.dataset.homeTheme));
+});
 if (els.lessonPreviewBtn) els.lessonPreviewBtn.addEventListener('click', openDrivePreview);
 if (els.previewClose) els.previewClose.addEventListener('click', closeDrivePreview);
 if (els.previewOverlay) {
