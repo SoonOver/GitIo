@@ -66,6 +66,13 @@ const KEYWORDS = {
   c: new Set(['auto', 'break', 'case', 'char', 'const', 'continue', 'default', 'do', 'double', 'else', 'enum', 'extern', 'float', 'for', 'goto', 'if', 'inline', 'int', 'long', 'register', 'restrict', 'return', 'short', 'signed', 'sizeof', 'static', 'struct', 'switch', 'typedef', 'union', 'unsigned', 'void', 'volatile', 'while', '_Bool', '_Complex', '_Imaginary', '_Alignas', '_Alignof', '_Atomic', '_Generic', '_Noreturn', '_Static_assert', '_Thread_local', 'NULL', 'true', 'false', 'size_t'])
 };
 
+const LINE = {
+  pseudo: { start: 1, passStart: 3, comp: 6, swap: 7, passEnd: 9, done: 10 },
+  python: { start: 1, passStart: 3, comp: 6, swap: 7, passEnd: 9, done: 10 },
+  cpp: { start: 1, passStart: 3, comp: 6, swap: 7, passEnd: 10, done: 11 },
+  c: { start: 1, passStart: 9, comp: 11, swap: 12, passEnd: 17, done: 18 }
+};
+
 const state = {
   frames: [],
   currentFrame: 0,
@@ -106,6 +113,7 @@ function generateBubbleSortFrames(initialArray) {
   const sorted = new Set();
   let comp = 0;
   let swaps = 0;
+  const L = LINE[state.lang] || LINE.pseudo;
 
   frames.push({
     array: [...arr],
@@ -115,7 +123,7 @@ function generateBubbleSortFrames(initialArray) {
     pass: 0,
     comp,
     swaps,
-    line: 1,
+    line: L.start,
     caption: `Array awal dengan ${n} elemen siap diurutkan menggunakan Bubble Sort.`
   });
 
@@ -129,7 +137,7 @@ function generateBubbleSortFrames(initialArray) {
       pass: i + 1,
       comp,
       swaps,
-      line: 3,
+      line: L.passStart,
       caption: `Memulai Pass ${i + 1}: mencari elemen terbesar berikutnya ke posisi akhir.`
     });
 
@@ -143,7 +151,7 @@ function generateBubbleSortFrames(initialArray) {
         pass: i + 1,
         comp,
         swaps,
-        line: 5,
+        line: L.comp,
         caption: `Bandingkan indeks ${j} (${arr[j]}) dan indeks ${j + 1} (${arr[j + 1]}).`
       });
 
@@ -161,7 +169,7 @@ function generateBubbleSortFrames(initialArray) {
           pass: i + 1,
           comp,
           swaps,
-          line: 6,
+          line: L.swap,
           caption: `Karena ${left} > ${right}, tukar posisi indeks ${j} dan ${j + 1}.`
         });
       }
@@ -176,7 +184,7 @@ function generateBubbleSortFrames(initialArray) {
       pass: i + 1,
       comp,
       swaps,
-      line: 8,
+      line: L.passEnd,
       caption: swapped
         ? `Pass ${i + 1} selesai. Elemen ${arr[n - 1 - i]} sudah berada di posisi akhir yang benar.`
         : `Tidak ada pertukaran pada Pass ${i + 1}. Array sudah terurut lebih awal!`
@@ -197,7 +205,7 @@ function generateBubbleSortFrames(initialArray) {
     pass: Math.max(1, n - 1),
     comp,
     swaps,
-    line: 9,
+    line: L.done,
     caption: `Selesai! Seluruh ${n} elemen telah terurut secara menaik.`
   });
 
