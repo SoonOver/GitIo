@@ -33,27 +33,25 @@ const CODE_SNIPPETS = {
     '        swap(arr[j], arr[j + 1]);',
     '        swapped = true;',
     '      }',
-    '    } if (!swapped) break;',
+    '    }',
+    '    if (!swapped) break;',
+    '  }',
     '}'
   ],
   c: [
-    'int main() {',
-    '  int n;',
-    '  scanf("%d", &n);',
-    '  int arr[100];',
-    '  for (int i = 0; i < n; i++) {',
-    '    scanf("%d", &arr[i]);',
-    '  }',
+    'void bubbleSort(int arr[], int n) {',
     '  for (int i = 0; i < n - 1; i++) {',
+    '    int swapped = 0;',
     '    for (int j = 0; j < n - i - 1; j++) {',
     '      if (arr[j] > arr[j + 1]) {',
     '        int temp = arr[j];',
     '        arr[j] = arr[j + 1];',
     '        arr[j + 1] = temp;',
+    '        swapped = 1;',
     '      }',
     '    }',
+    '    if (!swapped) break;',
     '  }',
-    '  return 0;',
     '}'
   ]
 };
@@ -65,12 +63,20 @@ const KEYWORDS = {
   c: new Set(['auto', 'break', 'case', 'char', 'const', 'continue', 'default', 'do', 'double', 'else', 'enum', 'extern', 'float', 'for', 'goto', 'if', 'inline', 'int', 'long', 'register', 'restrict', 'return', 'short', 'signed', 'sizeof', 'static', 'struct', 'switch', 'typedef', 'union', 'unsigned', 'void', 'volatile', 'while', '_Bool', '_Complex', '_Imaginary', '_Alignas', '_Alignof', '_Atomic', '_Generic', '_Noreturn', '_Static_assert', '_Thread_local', 'NULL', 'true', 'false', 'size_t'])
 };
 
+// Indeks baris 0-based (baris pertama = 0), sesuai posisi child di panel kode.
+// Nilai berupa array berarti sekelompok baris menyala bersamaan (langkah swap di C).
 const LINE = {
-  pseudo: { start: 1, passStart: 3, comp: 6, swap: 7, passEnd: 9, done: 10 },
-  python: { start: 1, passStart: 3, comp: 6, swap: 7, passEnd: 9, done: 10 },
-  cpp: { start: 1, passStart: 3, comp: 6, swap: 7, passEnd: 10, done: 11 },
-  c: { start: 1, passStart: 8, comp: 10, swap: 11, passEnd: 16, done: 17 }
+  pseudo: { start: 0, passStart: 2, comp: 5, swap: [6, 7], passEnd: 8, done: 9 },
+  python: { start: 0, passStart: 2, comp: 5, swap: [6, 7], passEnd: 8, done: 9 },
+  cpp: { start: 0, passStart: 2, comp: 5, swap: [6, 7], passEnd: 10, done: 12 },
+  c: { start: 0, passStart: 1, comp: 4, swap: [5, 6, 7, 8], passEnd: 11, done: 13 }
 };
+
+function activeLinesFor(kind, lang) {
+  const mapped = (LINE[lang] || LINE.pseudo)[kind];
+  if (mapped === undefined) return [];
+  return Array.isArray(mapped) ? mapped : [mapped];
+}
 
 const state = {
   frames: [],
@@ -114,8 +120,8 @@ function generateBubbleSortFrames(initialArray) {
   let comp = 0;
   let swaps = 0;
 
-  const pushFrame = (kind, pass, caption) => {
-    frames.push({ array: [...arr], compare: [], swap: [], sorted: [...sorted], pass, comp, swaps, kind, caption });
+  const pushFrame = (kind, pass, caption, compare = [], swap = []) => {
+    frames.push({ array: [...arr], compare, swap, sorted: [...sorted], pass, comp, swaps, kind, caption });
   };
 
   pushFrame('start', 0, `Array awal dengan ${n} elemen siap diurutkan menggunakan Bubble Sort.`);
@@ -126,7 +132,7 @@ function generateBubbleSortFrames(initialArray) {
 
     for (let j = 0; j < n - i - 1; j++) {
       comp++;
-      pushFrame('comp', i + 1, `Bandingkan indeks ${j} (${arr[j]}) dan indeks ${j + 1} (${arr[j + 1]}).`);
+      pushFrame('comp', i + 1, `Bandingkan indeks ${j} (${arr[j]}) dan indeks ${j + 1} (${arr[j + 1]}).`, [j, j + 1]);
 
       if (arr[j] > arr[j + 1]) {
         const left = arr[j];
@@ -134,7 +140,7 @@ function generateBubbleSortFrames(initialArray) {
         [arr[j], arr[j + 1]] = [right, left];
         swaps++;
         swapped = true;
-        pushFrame('swap', i + 1, `Karena ${left} > ${right}, tukar posisi indeks ${j} dan ${j + 1}.`);
+        pushFrame('swap', i + 1, `Karena ${left} > ${right}, tukar posisi indeks ${j} dan ${j + 1}.`, [], [j, j + 1]);
       }
     }
 
@@ -165,14 +171,18 @@ function generateBubbleSortFrames(initialArray) {
   return frames;
 }
 
-function renderCode(activeLine = -1) {
+function renderCode(activeLines = [], kind = '') {
   if (state.codeLang !== state.lang) {
     buildCode(state.lang);
     state.codeLang = state.lang;
   }
   setLangBadge(state.lang);
+  const active = new Set(Array.isArray(activeLines) ? activeLines : [activeLines]);
   Array.from(els.codeBlock.children).forEach((el, i) => {
-    el.classList.toggle('active', i === activeLine);
+    const on = active.has(i);
+    el.classList.toggle('active', on);
+    el.classList.toggle('active-compare', on && kind === 'comp');
+    el.classList.toggle('active-swap', on && kind === 'swap');
   });
 }
 
@@ -254,8 +264,7 @@ function renderFrame(index) {
   els.scrubber.value = index;
   els.timeCurrent.textContent = `${String(index).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
 
-  const line = (LINE[state.lang] || LINE.pseudo)[frame.kind];
-  renderCode(line);
+  renderCode(activeLinesFor(frame.kind, state.lang), frame.kind);
 }
 
 function buildBars(length) {
@@ -383,8 +392,7 @@ els.codeTabs.forEach((tab) => {
     tab.classList.add('active');
     state.lang = tab.dataset.lang;
     const frame = state.frames[state.currentFrame];
-    const activeLine = frame ? (LINE[state.lang] || LINE.pseudo)[frame.kind] : -1;
-    renderCode(activeLine);
+    renderCode(frame ? activeLinesFor(frame.kind, state.lang) : [], frame ? frame.kind : '');
   });
 });
 
