@@ -113,47 +113,20 @@ function generateBubbleSortFrames(initialArray) {
   const sorted = new Set();
   let comp = 0;
   let swaps = 0;
-  const L = LINE[state.lang] || LINE.pseudo;
 
-  frames.push({
-    array: [...arr],
-    compare: [],
-    swap: [],
-    sorted: [],
-    pass: 0,
-    comp,
-    swaps,
-    line: L.start,
-    caption: `Array awal dengan ${n} elemen siap diurutkan menggunakan Bubble Sort.`
-  });
+  const pushFrame = (kind, pass, caption) => {
+    frames.push({ array: [...arr], compare: [], swap: [], sorted: [...sorted], pass, comp, swaps, kind, caption });
+  };
+
+  pushFrame('start', 0, `Array awal dengan ${n} elemen siap diurutkan menggunakan Bubble Sort.`);
 
   for (let i = 0; i < n - 1; i++) {
     let swapped = false;
-    frames.push({
-      array: [...arr],
-      compare: [],
-      swap: [],
-      sorted: [...sorted],
-      pass: i + 1,
-      comp,
-      swaps,
-      line: L.passStart,
-      caption: `Memulai Pass ${i + 1}: mencari elemen terbesar berikutnya ke posisi akhir.`
-    });
+    pushFrame('passStart', i + 1, `Memulai Pass ${i + 1}: mencari elemen terbesar berikutnya ke posisi akhir.`);
 
     for (let j = 0; j < n - i - 1; j++) {
       comp++;
-      frames.push({
-        array: [...arr],
-        compare: [j, j + 1],
-        swap: [],
-        sorted: [...sorted],
-        pass: i + 1,
-        comp,
-        swaps,
-        line: L.comp,
-        caption: `Bandingkan indeks ${j} (${arr[j]}) dan indeks ${j + 1} (${arr[j + 1]}).`
-      });
+      pushFrame('comp', i + 1, `Bandingkan indeks ${j} (${arr[j]}) dan indeks ${j + 1} (${arr[j + 1]}).`);
 
       if (arr[j] > arr[j + 1]) {
         const left = arr[j];
@@ -161,34 +134,14 @@ function generateBubbleSortFrames(initialArray) {
         [arr[j], arr[j + 1]] = [right, left];
         swaps++;
         swapped = true;
-        frames.push({
-          array: [...arr],
-          compare: [],
-          swap: [j, j + 1],
-          sorted: [...sorted],
-          pass: i + 1,
-          comp,
-          swaps,
-          line: L.swap,
-          caption: `Karena ${left} > ${right}, tukar posisi indeks ${j} dan ${j + 1}.`
-        });
+        pushFrame('swap', i + 1, `Karena ${left} > ${right}, tukar posisi indeks ${j} dan ${j + 1}.`);
       }
     }
 
     sorted.add(n - 1 - i);
-    frames.push({
-      array: [...arr],
-      compare: [],
-      swap: [],
-      sorted: [...sorted],
-      pass: i + 1,
-      comp,
-      swaps,
-      line: L.passEnd,
-      caption: swapped
-        ? `Pass ${i + 1} selesai. Elemen ${arr[n - 1 - i]} sudah berada di posisi akhir yang benar.`
-        : `Tidak ada pertukaran pada Pass ${i + 1}. Array sudah terurut lebih awal!`
-    });
+    pushFrame('passEnd', i + 1, swapped
+      ? `Pass ${i + 1} selesai. Elemen ${arr[n - 1 - i]} sudah berada di posisi akhir yang benar.`
+      : `Tidak ada pertukaran pada Pass ${i + 1}. Array sudah terurut lebih awal!`);
 
     if (!swapped) {
       for (let k = 0; k < n; k++) sorted.add(k);
@@ -205,7 +158,7 @@ function generateBubbleSortFrames(initialArray) {
     pass: Math.max(1, n - 1),
     comp,
     swaps,
-    line: L.done,
+    kind: 'done',
     caption: `Selesai! Seluruh ${n} elemen telah terurut secara menaik.`
   });
 
@@ -301,7 +254,8 @@ function renderFrame(index) {
   els.scrubber.value = index;
   els.timeCurrent.textContent = `${String(index).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
 
-  renderCode(frame.line);
+  const line = (LINE[state.lang] || LINE.pseudo)[frame.kind];
+  renderCode(line);
 }
 
 function buildBars(length) {
@@ -428,7 +382,8 @@ els.codeTabs.forEach((tab) => {
     els.codeTabs.forEach((t) => t.classList.remove('active'));
     tab.classList.add('active');
     state.lang = tab.dataset.lang;
-    const activeLine = state.frames[state.currentFrame]?.line ?? -1;
+    const frame = state.frames[state.currentFrame];
+    const activeLine = frame ? (LINE[state.lang] || LINE.pseudo)[frame.kind] : -1;
     renderCode(activeLine);
   });
 });
