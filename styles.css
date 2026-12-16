@@ -670,6 +670,22 @@ select:focus-visible {
   border-radius: 999px;
 }
 
+.lang-badge {
+  font-size: 0.72rem;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.12);
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  margin-left: 0.5rem;
+}
+
+.lang-badge.c {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
 .code-block {
   font-family: var(--font-mono);
   font-size: 0.82rem;

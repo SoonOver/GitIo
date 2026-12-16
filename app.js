@@ -102,7 +102,8 @@ const els = {
   customArray: document.getElementById('custom-array'),
   speedSelect: document.getElementById('speed-select'),
   codeBlock: document.getElementById('code-block'),
-  codeTabs: document.querySelectorAll('.code-tab')
+  codeTabs: document.querySelectorAll('.code-tab'),
+  langBadge: document.getElementById('lang-badge')
 };
 
 function generateBubbleSortFrames(initialArray) {
@@ -216,9 +217,16 @@ function renderCode(activeLine = -1) {
     buildCode(state.lang);
     state.codeLang = state.lang;
   }
+  setLangBadge(state.lang);
   Array.from(els.codeBlock.children).forEach((el, i) => {
     el.classList.toggle('active', i === activeLine);
   });
+}
+
+function setLangBadge(lang) {
+  const map = { pseudo: 'Pseudocode', python: 'Python', cpp: 'C++', c: 'C' };
+  els.langBadge.textContent = map[lang] || map.pseudo;
+  els.langBadge.className = 'lang-badge' + (lang === 'c' ? ' c' : '');
 }
 
 function buildCode(lang) {
