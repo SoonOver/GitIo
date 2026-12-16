@@ -30,6 +30,8 @@
 
   <div class="layout">
     <aside class="sidebar" aria-label="Menu materi">
+      <div class="subject-head">Mata Kuliah</div>
+      <div id="subject-list" class="subject-list"></div>
       <nav id="side-menu" class="side-menu"></nav>
     </aside>
 
@@ -160,12 +162,19 @@
         <ul class="lesson-points" id="lesson-points"></ul>
       </div>
 
-      <div class="lesson-card">
+      <div class="lesson-card" id="lesson-code-card">
         <div class="lesson-code-head">
           <h3 id="lesson-code-title">Contoh Kode</h3>
           <span class="lang-badge c" id="lesson-code-badge">Bahasa C</span>
         </div>
         <pre class="code-block lesson-code" id="lesson-code"></pre>
+      </div>
+
+      <div class="lesson-card" id="lesson-source-card" hidden>
+        <h3>Sumber Materi</h3>
+        <p class="lesson-source-name" id="lesson-source-name"></p>
+        <p class="lesson-source-desc">File materi lengkap dari folder Google Drive perkuliahan.</p>
+        <a class="btn btn-primary lesson-source-link" id="lesson-source-link" href="#" target="_blank" rel="noopener">Buka di Google Drive ↗</a>
       </div>
 
       <div class="lesson-note" id="lesson-note" hidden></div>

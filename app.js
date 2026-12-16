@@ -1858,8 +1858,540 @@ const LESSONS = {
       '  return 0;',
       '}'
     ]
+  },
+  'an-pengantar': {
+    title: 'Pengantar Analisis Algoritma',
+    lead: 'Analisis algoritma membandingkan efisiensi algoritma secara sistematis: berapa banyak langkah dan memori yang dibutuhkan seiring bertambahnya ukuran input.',
+    points: [
+      'Dasar analisis: hitung kebutuhan waktu (time complexity) dan ruang (space complexity) sebagai fungsi ukuran input n.',
+      'Notasi asimtotik seperti Big-O menggambarkan pertumbuhan pada input besar, bukan waktu persis satu mesin.',
+      'Dua pendekatan: analisis teoritis (hitung operasi dasar) dan empiris (ukur program berjalan).',
+      'Algoritma yang sama untuk masalah yang sama bisa jauh berbeda efisiensinya — pemilihan algoritma adalah keputusan desain.'
+    ],
+    drive: { id: '1QxXDLrzt9P0qk6cK2o7lfOTSIUpQdzzh', name: 'Analisis pertemuan ke 1 (1).pdf' }
+  },
+  'an-computing': {
+    title: 'Computing Algorithms Introduction',
+    lead: 'Pengantar berpikir komputasional: masalah direduksi menjadi langkah-langkah yang dapat dieksekusi, lalu dianalisis dan dibandingkan.',
+    points: [
+      'Langkah awal: pahami masalah, tentukan input dan output, susun rencana langkah.',
+      'Abstraksi memisahkan inti masalah dari detail implementasi.',
+      'Pola pikir algoritmik dipakai lintas bidang, bukan hanya di pemrograman.',
+      'Kriteria algoritma yang baik: benar (correct), berhenti (terminating), dan efisien.'
+    ],
+    drive: { id: '1hqoial8P4-TWp7FoDhQc3E91-H1BqoIR', name: 'Computing Algorithms Introduction Presentation.pdf' }
+  },
+  'an-bruteforce': {
+    title: 'Brute Force',
+    lead: 'Brute force menyelesaikan masalah dengan memeriksa semua kemungkinan sampai ditemukan jawaban yang memenuhi syarat.',
+    points: [
+      'Sederhana dan selalu menemukan solusi bila ada, tetapi biayanya tumbuh sangat cepat terhadap ukuran input.',
+      'Cocok untuk input kecil atau sebagai tolok ukur kebenaran algoritma yang lebih cepat.',
+      'Contoh klasik: pencarian linear, menemukan semua subset, dan pemeriksaan semua rute.',
+      'Optimasi awal yang umum: berhenti lebih awal (early exit) begitu kandidat valid ditemukan.'
+    ],
+    drive: { id: '1o_OwTkV5JrIbQkUZQlRt2zN5SVKAmcxt', name: 'Kelompok 5_Brute Force_Analisis Algoritma.pdf' }
+  },
+  'an-rekursi': {
+    title: 'Rekursi & Relasi Rekurensi',
+    lead: 'Rekursi memecah masalah menjadi sub-masalah sejenis yang lebih kecil, dan relasi rekurensi menuliskan biaya totalnya sebagai persamaan.',
+    points: [
+      'Setiap fungsi rekursif wajib punya basis (base case) agar panggilan berhenti.',
+      'Relasi rekurens T(n) menyatakan waktu untuk n dalam bentuk waktu sub-masalah yang lebih kecil.',
+      'Metode penyelesaian: substitusi (substitution), pohon rekursi (recursion tree), dan substitusi-balik (master theorem untuk pola baku).',
+      'Rekursi dan loop bisa saling dikonversi; pilihan rekursi sering lebih jelas, loop lebih hemat stack.'
+    ],
+    drive: { id: '1pCV5qwgBPKAYNeXo5o8ABuf6Cn-NkIzS', name: 'KELOMPOK_7 (REKURSI & RELASI REKURENSI).pptx' }
+  },
+  'an-dp': {
+    title: 'Dynamic Programming',
+    lead: 'Dynamic programming menyelesaikan masalah dengan memecah menjadi sub-masalah yang saling tumpang tindih, menyimpan jawaban sub-masalah, dan menggunakannya kembali.',
+    points: [
+      'Dua syarat utama: optimal substructure dan overlapping subproblems.',
+      'Memoization: versi top-down, simpan hasil sub-masalah yang sudah dihitung.',
+      'Tabulation: versi bottom-up, isi tabel dari sub-masalah terkecil ke terbesar.',
+      'Cocok untuk masalah seperti knapsack, edit distance, dan jalur terpendek pada graf.'
+    ],
+    drive: { id: '1-E0-XS_g9WHZnMyMjImSkU9diqOr1NdG', name: 'Dynamic Programming (Kelompok 3).pptx' }
+  },
+  'an-backtracking': {
+    title: 'Backtracking',
+    lead: 'Backtracking membangun solusi kandidat langkah demi langkah dan mundur (backtrack) begitu kandidat dinyatakan tidak valid.',
+    points: [
+      'Inti metode: pilih langkah, periksa validitas parsial, lanjutkan atau mundur.',
+      'Pruning: hentikan cabang sedini mungkin dengan batasan (constraint) untuk menghemat pencarian.',
+      'Contoh klasik: n-queens, Sudoku, dan pencarian rute pada labirin.',
+      'Berbeda dari brute force karena cabang yang sudah pasti gagal tidak dijelajahi lebih dalam.'
+    ],
+    drive: { id: '1P0mMZgeHNcEEqkfsf5mrr73csiQFHgp2', name: 'Algoritma Backtracking_kelompok1.pdf' }
+  },
+  'an-branchbound': {
+    title: 'Branch and Bound',
+    lead: 'Branch and bound adalah pengembangan backtracking untuk masalah optimasi: cabang pencarian dibatasi bawah/atas (bound) dan cabang yang tidak mungkin lebih baik dipangkas.',
+    points: [
+      'Bound mengestimasi nilai terbaik yang masih mungkin dicapai sebuah cabang.',
+      'Jika bound tidak lebih baik dari solusi terbaik saat ini, cabang dibuang.',
+      'Dua strategi eksplorasi: depth-first (cepat menemukan solusi) dan best-first (menjamin optimal lebih awal).',
+      'Contoh: 0/1 knapsack dan travelling salesman problem.'
+    ],
+    drive: { id: '1fz6_KFT_KMVf1hR76Z3tsJLXRskTFDV3', name: 'branch and bound.pptx' }
+  },
+  'an-hashing': {
+    title: 'Algoritma Hashing',
+    lead: 'Hashing memetakan kunci ke indeks tabel dengan fungsi hash, sehingga pencarian, penyisipan, dan penghapusan rata-rata berjalan dalam waktu konstan.',
+    points: [
+      'Fungsi hash yang baik menyebar kunci secara merata ke seluruh tabel.',
+      'Tabrakan (collision) terjadi bila dua kunci jatuh pada indeks yang sama.',
+      'Strategi tabrakan: chaining (rantai pada tiap bucket) dan open addressing (probing ke slot kosong berikutnya).',
+      'Faktor beban (load factor) meja terhadap ukuran tabel menentukan performa hashing.'
+    ],
+    drive: { id: '1mKdACnoWNzFSj_3Y4fftOsFZToRZGeaB', name: 'Algoritma Hash dengan Bahasa Sederhana.pdf' }
+  },
+  'bi-hakikat': {
+    title: 'Hakikat Karya Tulis Ilmiah',
+    lead: 'Karya tulis ilmiah adalah tulisan sistematis berbasis data dan penalaran yang dapat dipertanggungjawabkan, ditulis dengan bahasa baku dan struktur baku.',
+    points: [
+      'Ciri karya ilmiah: objektif, sistematis, berbasis bukti, dan dapat diverifikasi pembaca.',
+      'Struktur umum: pendahuluan, isi/pembahasan, simpulan, dan daftar pustaka.',
+      'Sikap ilmiah menuntut kejujuran data, kerendahan hati akademik, dan keterbukaan terhadap kritik.',
+      'Bedakan karya ilmiah dari opini, berita, dan tulisan populer dari segi dasar dan bahasanya.'
+    ],
+    drive: { id: '1WzDmblY0PIIZl-cXDvEWi3ijU8QbaDZa', name: 'P1 - Hakikat Karya Tulis Ilmiah 2026.pdf' }
+  },
+  'bi-ragam': {
+    title: 'Ragam Bahasa Indonesia',
+    lead: 'Bahasa Indonesia memiliki ragam baku dan tidak baku; ragam baku dipakai dalam situasi resmi dan karya ilmiah.',
+    points: [
+      'Ragam baku mengikuti kaidah ejaan (EYD/PUEBI), tata bahasa, dan kosakata baku.',
+      'Ragam nonbaku lazim dalam percakapan sehari-hari dan media informal.',
+      'Pilihan ragam menyesuaikan lawan tutur, topik, dan tingkat formalitas situasi.',
+      'Dalam penulisan akademik gunakan ragam baku secara konsisten.'
+    ],
+    drive: { id: '1ugHClpXPScAwVwLHJNaaje9WB6MsPIHm', name: 'P2 - Ragam bahasa Indonesia 2025.pdf' }
+  },
+  'bi-teks': {
+    title: 'Jenis Teks Akademik & Plagiat',
+    lead: 'Teks akademik meliputi makalah, artikel, laporan, dan proposal; plagiat adalah pengambilan karya orang lain tanpa atribusi yang layak.',
+    points: [
+      'Jenis teks akademik berbeda tujuan dan strukturnya: makalah, artikel ilmiah, laporan penelitian, proposal tugas akhir.',
+      'Plagiat mencakup menyalin teks, gagasan, data, atau struktur tanpa sitasi yang benar.',
+      'Cara aman: parafrase dengan kata sendiri dan tetap mencantumkan sumber; kutipan langsung diberi tanda dan rujukan jelas.',
+      'Sitasi dan daftar pustaka yang konsisten melindungi integritas penulis.'
+    ],
+    drive: { id: '1HxAsQOh2Lr6V2BCfr44510JH3fb9WUlD', name: 'p3 - Jenis teks akademik dan Plagiat 2025.pdf' }
+  },
+  'bi-referensi': {
+    title: 'Manajemen Pencarian Referensi',
+    lead: 'Pencarian referensi yang terencana membuat penulisan ilmiah lebih cepat, terarah, dan mudah dilacak kembali sumbernya.',
+    points: [
+      'Mulai dari kata kunci dan sinonim topik, lalu persempit dengan operator pencarian bila tersedia.',
+      'Prioritaskan sumber primer dan jurnal bereputasi; cek kredibilitas penulis dan penerbit.',
+      'Catat metadata setiap sumber (penulis, tahun, judul, penerbit) sejak awal agar sitasi rapi.',
+      'Kelola referensi dengan folder atau pengelola sitasi agar tidak tercecer saat penulisan.'
+    ],
+    drive: { id: '1TZmWMV4aX1wFMUwh9Hnnn04hBg6Q-liZ', name: '8. Manajemen pencarian referensi - 2026.pdf' }
+  },
+  'bi-makalah': {
+    title: 'Teknik Penulisan Makalah',
+    lead: 'Makalah adalah karya tulis ilmiah singkat tentang satu topik dengan struktur baku dan argumentasi berbasis sumber.',
+    points: [
+      'Struktur makalah: judul, pendahuluan (latar belakang dan rumusan masalah), pembahasan, simpulan, daftar pustaka.',
+      'Setiap gagasan utama didukung data atau rujukan, bukan opini pribadi.',
+      'Bahasa baku, kalimat efektif, dan paragraf yang runtut antarparagraf.',
+      'Judul singkat, jelas, dan mencerminkan isi.'
+    ],
+    drive: { id: '1T4Ramis1Ggr7KMOKgY6FxKP1ZUdHURSk', name: 'Materi_7a Teknik Penulisan Makalah.pdf' }
+  },
+  'bi-artikel': {
+    title: 'Teknik Penulisan Artikel Ilmiah',
+    lead: 'Artikel ilmiah melaporkan hasil penelitian secara ringkas dengan struktur IMRAD agar mudah ditelaah sejawat.',
+    points: [
+      'IMRAD: Introduction, Methods, Results, and Discussion, ditambah abstrak dan kata kunci.',
+      'Abstrak merangkum tujuan, metode, hasil utama, dan simpulan dalam satu paragraf padat.',
+      'Hasil disajikan apa adanya dengan tabel/grafik seperlunya, pembahasan menafsirkannya terhadap kajian pustaka.',
+      'Perhatikan pedoman jurnal tujuan: gaya selingkung sitasi, panjang naskah, dan format.'
+    ],
+    drive: { id: '1CoA3qayWmuP0SjU2oenkQ9Xe98RZCzUu', name: 'Materi_7b Teknik Penulisan Artikel Ilmiah.pdf' }
+  },
+  'bi-proposal': {
+    title: 'Teknik Penulisan Proposal Tugas Akhir',
+    lead: 'Proposal tugas akhir mengusulkan rencana penelitian: masalah, tujuan, kajian pustaka, dan metodologi yang akan dikerjakan.',
+    points: [
+      'Isi proposal: latar belakang, rumusan masalah, tujuan dan manfaat, batasan masalah, kajian pustaka, metodologi, jadwal, dan daftar pustaka.',
+      'Rumusan masalah harus jelas, terbatas, dan dapat dijawab melalui penelitian.',
+      'Metodologi menyebut desain, subjek/data, instrumen, dan teknik analisis.',
+      'Proposal yang baik meyakinkan pembaca bahwa penelitian layak, jelas, dan dapat dilaksanakan.'
+    ],
+    drive: { id: '1PInE1BEkcGmrE6R8NHCpSSIi594DM5PV', name: 'Materi_7c Teknik Penulisan Proposal Tugas Akhir.pdf' }
+  },
+  'bi-laporan': {
+    title: 'Teknik Penulisan Laporan Tugas Akhir',
+    lead: 'Laporan tugas akhir melaporkan penelitian yang sudah dilaksanakan secara lengkap, runtut, dan sesuai format institusi.',
+    points: [
+      'Struktur: sampul dan pengesahan, abstrak, bab pendahuluan, tinjauan pustaka, metodologi, hasil dan pembahasan, simpulan dan saran, pustaka, lampiran.',
+      'Hasil harus menjawab rumusan masalah pada proposal.',
+      'Format dokumen mengikuti pedoman kampus: margin, jenis huruf, penomoran bab, dan gaya sitasi.',
+      'Lampiran memuat instrumen, data pendukung, dan dokumen yang relevan.'
+    ],
+    drive: { id: '1OXFg8Kd1E_DV3IYpTNA2TfbojIt0Ujlr', name: 'Materi_7d Teknik Penulisan Laporan Tugas Akhir.pdf' }
+  },
+  'imk-pendahuluan': {
+    title: 'Pendahuluan IMK',
+    lead: 'Interaksi Manusia dan Komputer (IMK/HCI) mempelajari perancangan dan penggunaan teknologi interaktif yang mudah dipakai manusia.',
+    points: [
+      'IMK berada di persimpangan ilmu komputer, psikologi kognitif, dan desain.',
+      'Fokusnya bukan hanya sistem bekerja, tetapi manusia dapat memakainya dengan efektif, efisien, dan puas.',
+      'Istilah kunci: usability, user experience (UX), dan antarmuka (interface).',
+      'Evaluasi pengguna dilakukan sepanjang proses perancangan, bukan hanya di akhir.'
+    ],
+    drive: { id: '1q5XWdnumvlq4V5cLNDq1tOgQe9sgmvrq', name: 'P1. PENDAHULUAN.pptx' }
+  },
+  'imk-konsep': {
+    title: 'Konsep Dasar IMK',
+    lead: 'Bab ini membangun kerangka IMK: model interaksi, karakteristik pengguna, dan prinsip dasar perancangan antarmuka.',
+    points: [
+      'Model interaksi menjelaskan siklus pengguna: tujuan, aksi, persepsi hasil, dan evaluasi.',
+      'Karakteristik manusia (penglihatan, perhatian, memori) menjadi batas dan peluang desain.',
+      'Prinsip desain: konsistensi, umpan balik (feedback), pencegahan error, dan pengakuan atas pengetahuan pengguna.',
+      'Kegunaan diukur dengan efektivitas, efisiensi, dan kepuasan (ISO usability).'
+    ],
+    drive: { id: '1rrOAIcsDrsTdUeVok-hgbweS3E0oyA4b', name: 'P2. IMK.pdf' }
+  },
+  'imk-fundamental': {
+    title: 'Fundamental Desain',
+    lead: 'Fundamental desain: prinsip visual dan interaksi dasar (proximity, hierarki, keterbacaan) yang membuat antarmuka dapat dipahami dengan cepat.',
+    points: [
+      'Elemen visual dasar: teks, warna, ikon, ruang kosong, dan kontras yang terarah.',
+      'Hierarki visual menuntun mata ke informasi paling penting lebih dulu.',
+      'Konsistensi penempatan dan istilah mengurangi beban belajar pengguna.',
+      'Aksesibilitas menjadi bagian desain sejak awal, bukan tambahan.'
+    ],
+    drive: { id: '1UpBRrqW0Non6vMP3p0oKaD5MGsIrDPDY', name: 'Pertemuan_3_Fundamental_Desain.pdf' }
+  },
+  'imk-interaksi': {
+    title: 'Interaksi Sosial',
+    lead: 'Komputer juga medium interaksi antarmanusia: kolaborasi, komunikasi, dan kehadiran sosial membentuk pengalaman pengguna.',
+    points: [
+      'Sistem kolaboratif mendukung kerja bersama secara sinkron maupun asinkron.',
+      'Kehadiran sosial (social presence) memengaruhi kepercayaan dan cara berkomunikasi daring.',
+      'Norma sosial dan konteks budaya memengaruhi penerimaan teknologi.',
+      'Media sosial dan platform kolaborasi adalah contoh nyata IMK sosial.'
+    ],
+    drive: { id: '1I3-LUADWuvaxHEQfM6OSLnnnxw2cy5mj', name: 'P5. Interaksi Sosial.pdf' }
+  },
+  'imk-designthinking': {
+    title: 'Design Thinking',
+    lead: 'Design thinking adalah pendekatan menyelesaikan masalah berpusat pada manusia: empathize, define, ideate, prototype, lalu test.',
+    points: [
+      'Empathize: pahami pengguna dan konteksnya melalui observasi dan wawancara.',
+      'Define: rumuskan masalah yang tajam dari temuan pengguna.',
+      'Ideate: hasilkan banyak gagasan tanpa menghakimi dulu.',
+      'Prototype dan test: buat versi sederhana, uji ke pengguna, iterasikan berdasarkan umpan balik.'
+    ],
+    drive: { id: '1UNzZbPJo4ICaLEwCy8VCndG4fvoRNHhi', name: 'Design_Thinking_2026.pdf' }
+  },
+  'kw-meeting1': {
+    title: 'Citizenship in Higher Education',
+    lead: 'Kewarganegaraan di perguruan tinggi membentuk warga negara yang berpengetahuan, kritis, dan bertanggung jawab.',
+    points: [
+      'Pendidikan kewarganegaraan menumbuhkan kecerdasan kewargaan (civic intelligence), bukan sekadar hafalan konsep.',
+      'Tujuan: memahami hak dan kewajiban, nilai demokrasi, dan peran aktif dalam kehidupan bermasyarakat.',
+      'Mahasiswa dipersiapkan menjadi intelektual yang peduli persoalan publik.',
+      'Pembelajaran menekankan diskusi, kajian kasus, dan refleksi nilai.'
+    ],
+    drive: { id: '1S7iG1tX38hotiYLTqW0zyJt3ptIIVX9R', name: 'Meeting 1 - Citizenship in HE.pdf' }
+  },
+  'kw-meeting2': {
+    title: 'Introduction to Citizenship Education',
+    lead: 'Pengantar pendidikan kewarganegaraan: pengertian warga negara, kewargaan, dan tujuan pembelajarannya.',
+    points: [
+      'Warga negara adalah anggota suatu negara yang terikat hak dan kewajiban konstitusional.',
+      'Pendidikan kewarganegaraan (PKn) membina sikap dan perilaku sebagai warga negara yang baik.',
+      'Tiga dimensi: pengetahuan kewargaan, keterampilan kewargaan, dan watak kewargaan (dispositions).',
+      'Di Indonesia PKn berlandaskan Pancasila dan UUD 1945.'
+    ],
+    drive: { id: '1D6ccrpR3gBqnB_Qms59S4sXbu-0Se8nS', name: 'Meeting 2 - Introduction to Citizenship Education.pdf' }
+  },
+  'kw-meeting3': {
+    title: 'National Identity, Pluralism & Globalization',
+    lead: 'Identitas nasional terbentuk dari sejarah, budaya, dan nilai bersama; globalisasi mengujinya dengan arus budaya dan informasi lintas negara.',
+    points: [
+      'Identitas nasional Indonesia berakar pada Pancasila, Bhinneka Tunggal Ika, dan pengalaman sejarah bersama.',
+      'Pluralisme menuntut penghargaan terhadap keragaman suku, agama, bahasa, dan budaya.',
+      'Globalisasi membawa peluang pengetahuan sekaligus risiko homogenisasi budaya.',
+      'Sikap kritis dan selektif terhadap pengaruh luar menjaga jati diri bangsa.'
+    ],
+    drive: { id: '1GO9JHslj03m0c_bqio-287lctySSzDvF', name: 'Meeting 3 - National Identity, Pluralism, and Globalization.pdf' }
+  },
+  'kw-meeting4': {
+    title: "Citizens' Rights & Responsibilities",
+    lead: 'Hak dan kewajiban warga negara berjalan berpasangan: hak dilindungi negara, kewajiban dijalankan untuk ketertiban bersama.',
+    points: [
+      'Hak warga negara meliputi hak sipil, politik, ekonomi, sosial, dan budaya yang dijamin konstitusi.',
+      'Kewajiban meliputi menaati hukum, membayar pajak, membela negara, dan menghormati hak orang lain.',
+      'Keseimbangan hak dan kewajiban adalah ciri negara hukum yang demokratis.',
+      'Pelanggaran hak orang lain karena menuntut hak tanpa kewajiban adalah bentuk ketidakwargaan.'
+    ],
+    drive: { id: '1Q0SxL_QSNjeTnVgF9KfEKpE3p3tsL7-P', name: "Meeting 4 - Citizens' Rights and Responsibilities.pdf" }
+  },
+  'kw-meeting5': {
+    title: 'Rule of Law',
+    lead: 'Negara hukum menegakkan supremasi hukum: semua warga dan penyelenggara negara sama-sama tunduk pada hukum.',
+    points: [
+      'Ciri negara hukum: konstitusi sebagai hukum tertinggi, pemisahan kekuasaan, dan peradilan yang independen.',
+      'Tidak ada kekebalan di hadapan hukum, termasuk bagi pejabat publik.',
+      'Kepastian hukum memberi perlindungan dan prediktabilitas bagi warga.',
+      'Supremasi hukum adalah fondasi demokrasi dan hak asasi manusia.'
+    ],
+    drive: { id: '1OCHhg5SuzhVXrUEeW7MB_9nOBk5nGzIn', name: 'Meeting 5 - Rule of Law.pdf' }
+  },
+  'kw-meeting6': {
+    title: 'Human Rights',
+    lead: 'Hak asasi manusia adalah hak melekat setiap manusia sejak lahir yang wajib dihormati, dilindungi, dan dipenuhi negara.',
+    points: [
+      'HAM bersifat universal, tidak dapat dicabut, dan tidak dapat dibagi (indivisible).',
+      'Instrumen internasional: Deklarasi Universal Hak Asasi Manusia (DUHAM) 1948.',
+      'Di Indonesia HAM dijamin antara lain melalui UUD 1945 Bab XA dan UU No. 39 Tahun 1999.',
+      'Negara berkewajiban menghormati, melindungi, dan memenuhi HAM; pelanggaran berat dikategorikan kejahatan terhadap kemanusiaan.'
+    ],
+    drive: { id: '107vxRjyauK6Yp3XauJ9jsfa_ukp71Bbu', name: 'Meeting 6 - Human Rights.pdf' }
+  },
+  'kw-deklarasi': {
+    title: 'Deklarasi Mahasiswa Indonesia',
+    lead: 'Dokumen deklarasi mahasiswa Indonesia sebagai bahan kajian peran mahasiswa dalam kehidupan berbangsa.',
+    points: [
+      'Deklarasi menjadi cerminan sikap dan tuntutan kolektif mahasiswa pada masanya.',
+      'Kajian diarahkan pada nilai perjuangan, persatuan, dan tanggung jawab intelektual.',
+      'Mahasiswa diposisikan sebagai agen perubahan yang tetap berpegang pada konstitusi.',
+      'Baca dokumen sumber secara langsung melalui tautan Drive.'
+    ],
+    drive: { id: '14BI2YnA9Xd1M5T3eDy6FV_qLP8-7u9tY', name: 'DEKLARASI MAHASISWA INDONESIA.pdf' }
+  },
+  'md-sets': {
+    title: 'Sets and Cardinality',
+    lead: 'Himpunan adalah kumpulan objek yang terdefinisi jelas; kardinalitas |A| menyatakan banyaknya anggota himpunan.',
+    points: [
+      'Notasi: A = {1, 2, 3}; keanggotaan ditulis a ∈ A.',
+      'Operasi himpunan: gabungan (∪), irisan (∩), selisih (\\), komplemen, dan beda setangkup.',
+      'Kardinalitas himpunan berhingga adalah jumlah elemennya; himpunan kosong Ø ber-kardinalitas 0.',
+      'Diagram Venn membantu memvisualkan relasi antarhimpunan.'
+    ],
+    drive: { id: '1T-tKR_6QHn9fc3HAc2BtIGW16wjfV9bP', name: '1 MatDis - Sets and Cardinality.pdf' }
+  },
+  'md-sets2': {
+    title: 'Sets: Implication & Contradiction',
+    lead: 'Kelanjutan himpunan: implikasi antarproposisi himpunan dan kontradiksi sebagai proposisi yang selalu salah.',
+    points: [
+      'Implikasi p → q benar kecuali saat p benar dan q salah.',
+      'Kontradiksi adalah pernyataan majemuk yang selalu bernilai false untuk semua nilai kebenaran komponennya.',
+      'Tautologi adalah sebaliknya: selalu true.',
+      'Sifat-sifat aljabar himpunan (komutatif, asosiatif, distributif, De Morgan) membuktikan kesetaraan himpunan.'
+    ],
+    drive: { id: '1qgvx9QE-MoRWtKG1VRS4D6LlZKOXthuF', name: '2_MatDis - Sets Implication Contradiction.pdf' }
+  },
+  'md-logic': {
+    title: 'Propositional Logic & FOL',
+    lead: 'Logika proposisi bekerja pada pernyataan bernilai true/false; logika predikat (FOL) menambahkan kuantor atas variabel.',
+    points: [
+      'Proposisi adalah kalimat berita yang bernilai benar atau salah, tidak keduanya.',
+      'Operator: ¬ (not), ∧ (and), ∨ (or), → (implikasi), ↔ (ekuivalensi).',
+      'FOL memakai predikat P(x), kuantor universal ∀, dan eksistensial ∃.',
+      'Kuantifier menentukan apakah pernyataan berlaku untuk semua atauminimal ada satu objek dalam domain.'
+    ],
+    drive: { id: '1oca_WsTob5D1aPlBukJEVJYjf7PrfCll', name: '3 MatDis - Propositional Logic and FOL.pdf' }
+  },
+  'md-folfunc': {
+    title: 'FOL and Functions',
+    lead: 'Fungsi dalam FOL memetakan argumen pada domain ke nilai dalam kodomain, menjadi dasar bahasa formal.',
+    points: [
+      'Fungsi f: A → B memetakan setiap a ∈ A ke tepat satu b ∈ B.',
+      'Istilah fungsi: domain, kodomain, range/hasil, dan prapeta (preimage).',
+      'Fungsi dapat muncul di dalam predikat FOL sebagai suku fungsi.',
+      'Komposisi fungsi menggabungkan dua pemetaan menjadi satu.'
+    ],
+    drive: { id: '13SvVEuMMveOaVxokBNK_17i1c4B5-KRL', name: '4_MatDis - FOL and functions.pdf' }
+  },
+  'md-fungsi1': {
+    title: 'Fungsi: Involusi, Injeksi, Surjeksi',
+    lead: 'Klasifikasi fungsi berdasarkan perilaku pemetaannya: injektif, surjektif, bijektif, dan involusi.',
+    points: [
+      'Fungsi injektif (satu-satu): tidak ada dua input berbeda yang berbagi output sama.',
+      'Fungsi surjektif (onto): setiap anggota kodomain punya prapeta.',
+      'Bijektif adalah gabungan injektif dan surjektif; punya fungsi invers.',
+      'Involusi adalah fungsi yang merupakan inversnya sendiri: f(f(x)) = x untuk semua x.'
+    ],
+    drive: { id: '1BRxK4XE_cloRrlIxELcgqT6spnyUVhlX', name: 'MatDis_Pertemuan_1_Fungsi_Involusi_Injeksi_Surjeksi.pptx' }
+  },
+  'md-fungsi2': {
+    title: 'Komposisi Fungsi & Logika',
+    lead: 'Komposisi menggabungkan fungsi secara berurutan; materi ini mengaitkannya kembali dengan penalaran logika.',
+    points: [
+      'Komposisi (g ∘ f)(x) = g(f(x)); diterapkan dari kanan ke kiri.',
+      'Domain kodomain harus cocok agar komposisi terdefinisi.',
+      'Sifat: komposisi asosiatif, tetapi tidak selalu komutatif.',
+      'Latihan komposisi melatih ketelitian domain dan urutan penerapan.'
+    ],
+    drive: { id: '11QiHUdT1FkVcydO78JRUDdhMd7scSWLl', name: 'MatDis_Pertemuan_2_Komposisi_Fungsi_dan_Logika.pptx' }
+  },
+  'md-pertemuan34': {
+    title: 'Pertemuan 3–4',
+    lead: 'Materi lanjutan matematika diskrit pertemuan 3 dan 4 dari folder perkuliahan.',
+    points: [
+      'Pelajari file sumber secara berurutan untuk keterkaitan antartopik.',
+      'Fokuskan latihan pada definisi, contoh, dan pembuktian yang diberikan dosen.',
+      'Hubungkan konsep baru dengan himpunan, logika, dan fungsi pada pertemuan sebelumnya.',
+      'Catat notasi dan simbol baku yang dipakai pada slide.'
+    ],
+    drive: { id: '1L3g9NBKPgxECf1swoUJEAGA_8pX_2rs4', name: 'pertemuan3-4.pdf' }
+  },
+  'md-slides7': {
+    title: 'Lecture Slides 7',
+    lead: 'Slide pertemuan ke-7 matematika diskrit dari folder perkuliahan.',
+    points: [
+      'Ikuti alur slide secara berurutan dari definisi ke contoh.',
+      'Kerjakan contoh pada slide secara mandiri sebelum membaca penyelesaiannya.',
+      'Tandai notasi dan istilah kunci untuk dihubungkan ke pertemuan sebelumnya.',
+      'File sumber tersedia melalui tombol Drive di bawah.'
+    ],
+    drive: { id: '1UXGG4vKFtxG6SyFrWzMoIsLlbEZrX0pv', name: 'Lecture Slides-7.pdf' }
+  },
+  'md-slides8': {
+    title: 'Lecture Slides 8',
+    lead: 'Slide pertemuan ke-8 matematika diskrit dari folder perkuliahan.',
+    points: [
+      'Ikuti alur slide secara berurutan dari definisi ke contoh.',
+      'Kerjakan contoh pada slide secara mandiri sebelum membaca penyelesaiannya.',
+      'Tandai notasi dan istilah kunci untuk dihubungkan ke pertemuan sebelumnya.',
+      'File sumber tersedia melalui tombol Drive di bawah.'
+    ],
+    drive: { id: '13i6LBfgLph9H44-lI_EIEcVxNBALJB3V', name: 'Lecture Slides-8.pdf' }
+  },
+  'pan-orientasi': {
+    title: 'Orientasi Pendidikan Pancasila',
+    lead: 'Pengantar mata kuliah Pendidikan Pancasila: tujuan, ruang lingkup, dan kedudukan Pancasila bagi mahasiswa.',
+    points: [
+      'Pendidikan Pancasila membina pemahaman dan pengamalan nilai-nilai Pancasila.',
+      'Pancasila adalah pandangan hidup, dasar negara, dan ideologi bangsa Indonesia.',
+      'Pembelajaran diarahkan pada sikap, bukan sekadar pengetahuan hafalan.',
+      'Mahasiswa diharapkan menjadi warga negara yang berkarakter Pancasila.'
+    ],
+    drive: { id: '11cAKKqhSRzq9aDiN1NsVgEQlvsFSOmqf', name: '1. Orientasi Pendidikan Pancasila 2026.pdf' }
+  },
+  'pan-sejarah': {
+    title: 'Sejarah dan Filosofis Pancasila',
+    lead: 'Sejarah perumusan Pancasila: dari BPUPK dan PPKI hingga pengesahan 18 Agustus 1945, beserta makna filosofisnya.',
+    points: [
+      'Perumusan Pancasila melalui sidang BPUPK (Soekarno, Moh. Hatta, Moh. Yamin) dan PPKI.',
+      'Pancasila disahkan sebagai dasar negara dalam Pembukaan UUD 1945.',
+      'Nilai ketuhanan, kemanusiaan, persatuan, kerakyatan, dan keadilan sosial menjadi fondasi filosofis.',
+      'Pancasila bersifat terbuka: mengaktualisasi diri sesuai perkembangan zaman tanpa mengubah nilai dasarnya.'
+    ],
+    drive: { id: '1P-OqI46q44JMAbFlQnBxSMfjMk7oBQFI', name: '2. Sejarah dan Filosofi Pancasila.pdf' }
+  },
+  'pan-dasarnegara': {
+    title: 'Pancasila sebagai Dasar Negara',
+    lead: 'Sebagai dasar negara, Pancasila menjadi sumber nilai tertinggi penyelenggaraan negara Indonesia.',
+    points: [
+      'Pancasila menjiwai seluruh peraturan perundang-undangan dan kebijakan negara.',
+      'Fungsi dasar negara: sumber legitimasi, cita-cita, dan kriteria penyelenggaraan pemerintahan.',
+      'Implementasi diwujudkan dalam sistem hukum, politik, ekonomi, dan sosial budaya.',
+      'Penyimpangan dari Pancasila berarti penyimpangan dari dasar negara itu sendiri.'
+    ],
+    drive: { id: '1Kl7wUAMVKkZr9gd2beSHNdctnIigENBq', name: '3. Pancasila sebagai dasar negara.pdf' }
+  },
+  'pan-proklamasi': {
+    title: 'Hubungan Proklamasi & Pembukaan UUD 1945 dengan Pancasila',
+    lead: 'Proklamasi 17 Agustus 1945 dan Pembukaan UUD 1945 menegaskan kemerdekaan sekaligus mengangkat Pancasila sebagai dasar negara.',
+    points: [
+      'Proklamasi membebaskan bangsa Indonesia dari penjajahan dan memproklamasikan kedaulatan.',
+      'Pembukaan UUD 1945 alinea pertama memuat pernyataan kemerdekaan; alinea keempat memuat rumusan Pancasila.',
+      'Keduanya menegaskan bahwa kemerdekaan berlandaskan nilai ketuhanan, kemanusiaan, persatuan, kerakyatan, dan keadilan sosial.',
+      'Hubungan ini menunjukkan Pancasila lahir bersama kelahiran Republik Indonesia.'
+    ],
+    drive: { id: '1PcVHSVm2rCF5vyBOb8etzQx_n8UmEqm6', name: '4. HUBUNGAN PROKLAMASI, PEMBUKAAN UUD 1945 DENGAN PANCASILA.pdf' }
+  },
+  'pan-ideologi': {
+    title: 'Pancasila sebagai Ideologi Bangsa',
+    lead: 'Sebagai ideologi terbuka, Pancasila memberi arah cita-cita bangsa sekaligus ruang aktualisasi nilai tanpa kehilangan jati diri.',
+    points: [
+      'Ideologi terbuka berarti nilai dasarnya tetap sedangkan aktualisasinya berkembang mengikuti zaman.',
+      'Pancasila menjadi perekat keragaman (Bhinneka Tunggal Ika) dalam satu bangsa.',
+      'Implementasi ideologi menuntut konsistensi antara nilai, sikap, dan kebijakan.',
+      'Tantangan: radikalisme, materialisme, dan individualisme yang bertentangan dengan nilai Pancasila.'
+    ],
+    drive: { id: '12VZjAqa-m8RezMF3dvgrBbccDNPnEjsr', name: '5. Pancasila sebagai ideologi bangsa.pdf' }
   }
 };
+
+const SUBJECTS = [
+  { id: 'pap', label: 'Perancangan Algoritma & Pemrograman', menu: MENU },
+  { id: 'analisis', label: 'Analisis Algoritma', menu: [
+    { group: 'Materi', items: [
+      { id: 'an-pengantar', label: 'Pengantar Analisis Algoritma' },
+      { id: 'an-computing', label: 'Computing Algorithms Introduction' },
+      { id: 'an-bruteforce', label: 'Brute Force' },
+      { id: 'an-rekursi', label: 'Rekursi & Relasi Rekurensi' },
+      { id: 'an-dp', label: 'Dynamic Programming' },
+      { id: 'an-backtracking', label: 'Backtracking' },
+      { id: 'an-branchbound', label: 'Branch and Bound' },
+      { id: 'an-hashing', label: 'Hashing' }
+    ] }
+  ] },
+  { id: 'bahasa', label: 'Bahasa Indonesia', menu: [
+    { group: 'Materi', items: [
+      { id: 'bi-hakikat', label: 'Hakikat Karya Tulis Ilmiah' },
+      { id: 'bi-ragam', label: 'Ragam Bahasa Indonesia' },
+      { id: 'bi-teks', label: 'Jenis Teks Akademik & Plagiat' },
+      { id: 'bi-referensi', label: 'Manajemen Pencarian Referensi' },
+      { id: 'bi-makalah', label: 'Teknik Penulisan Makalah' },
+      { id: 'bi-artikel', label: 'Teknik Penulisan Artikel Ilmiah' },
+      { id: 'bi-proposal', label: 'Teknik Penulisan Proposal Tugas Akhir' },
+      { id: 'bi-laporan', label: 'Teknik Penulisan Laporan Tugas Akhir' }
+    ] }
+  ] },
+  { id: 'imk', label: 'Interaksi Manusia & Komputer', menu: [
+    { group: 'Materi', items: [
+      { id: 'imk-pendahuluan', label: 'Pendahuluan IMK' },
+      { id: 'imk-konsep', label: 'Konsep Dasar IMK' },
+      { id: 'imk-fundamental', label: 'Fundamental Desain' },
+      { id: 'imk-interaksi', label: 'Interaksi Sosial' },
+      { id: 'imk-designthinking', label: 'Design Thinking' }
+    ] }
+  ] },
+  { id: 'kewarganegaraan', label: 'Kewarganegaraan', menu: [
+    { group: 'Materi', items: [
+      { id: 'kw-meeting1', label: 'Citizenship in Higher Education' },
+      { id: 'kw-meeting2', label: 'Introduction to Citizenship Education' },
+      { id: 'kw-meeting3', label: 'National Identity & Globalization' },
+      { id: 'kw-meeting4', label: "Citizens' Rights & Responsibilities" },
+      { id: 'kw-meeting5', label: 'Rule of Law' },
+      { id: 'kw-meeting6', label: 'Human Rights' },
+      { id: 'kw-deklarasi', label: 'Deklarasi Mahasiswa Indonesia' }
+    ] }
+  ] },
+  { id: 'matdis', label: 'Matematika Diskrit', menu: [
+    { group: 'Materi', items: [
+      { id: 'md-sets', label: 'Sets and Cardinality' },
+      { id: 'md-sets2', label: 'Sets: Implication & Contradiction' },
+      { id: 'md-logic', label: 'Propositional Logic & FOL' },
+      { id: 'md-folfunc', label: 'FOL and Functions' },
+      { id: 'md-fungsi1', label: 'Fungsi: Involusi, Injeksi, Surjeksi' },
+      { id: 'md-fungsi2', label: 'Komposisi Fungsi & Logika' },
+      { id: 'md-pertemuan34', label: 'Pertemuan 3–4' },
+      { id: 'md-slides7', label: 'Lecture Slides 7' },
+      { id: 'md-slides8', label: 'Lecture Slides 8' }
+    ] }
+  ] },
+  { id: 'pancasila', label: 'Pancasila', menu: [
+    { group: 'Materi', items: [
+      { id: 'pan-orientasi', label: 'Orientasi Pendidikan Pancasila' },
+      { id: 'pan-sejarah', label: 'Sejarah dan Filosofi Pancasila' },
+      { id: 'pan-dasarnegara', label: 'Pancasila sebagai Dasar Negara' },
+      { id: 'pan-proklamasi', label: 'Proklamasi & Pembukaan UUD 1945' },
+      { id: 'pan-ideologi', label: 'Pancasila sebagai Ideologi Bangsa' }
+    ] }
+  ] }
+];
 
 const DEFAULT_ARRAY = [64, 34, 25, 12, 22, 11, 90];
 
@@ -1922,7 +2454,12 @@ const els = {
   lessonCode: document.getElementById('lesson-code'),
   lessonNote: document.getElementById('lesson-note'),
   lessonPrev: document.getElementById('lesson-prev'),
-  lessonNext: document.getElementById('lesson-next')
+  lessonNext: document.getElementById('lesson-next'),
+  subjectList: document.getElementById('subject-list'),
+  lessonCodeCard: document.getElementById('lesson-code-card'),
+  lessonSourceCard: document.getElementById('lesson-source-card'),
+  lessonSourceName: document.getElementById('lesson-source-name'),
+  lessonSourceLink: document.getElementById('lesson-source-link')
 };
 
 function makeFrameFactory(initialArray) {
@@ -2521,12 +3058,43 @@ function loadArray(arr) {
   renderFrame(0);
 }
 
-const FLAT_MENU = MENU.flatMap((g) => g.items.map((it) => ({ ...it, group: g.group })));
+let currentSubject = 'pap';
 let currentTopic = 'bubble';
+
+function currentSubjectObj() {
+  return SUBJECTS.find((s) => s.id === currentSubject) || SUBJECTS[0];
+}
+
+function flatMenu() {
+  return currentSubjectObj().menu.flatMap((g) => g.items.map((it) => ({ ...it, group: g.group })));
+}
+
+function renderSubjects() {
+  els.subjectList.innerHTML = '';
+  SUBJECTS.forEach((s) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'subject-btn';
+    btn.dataset.subject = s.id;
+    btn.textContent = s.label;
+    if (s.id === currentSubject) btn.classList.add('active');
+    btn.addEventListener('click', () => setSubject(s.id));
+    els.subjectList.appendChild(btn);
+  });
+}
+
+function setSubject(id) {
+  if (!SUBJECTS.some((s) => s.id === id)) return;
+  currentSubject = id;
+  renderSubjects();
+  renderMenu();
+  const first = flatMenu()[0];
+  if (first) showTopic(first.id);
+}
 
 function renderMenu() {
   els.sideMenu.innerHTML = '';
-  MENU.forEach((group) => {
+  currentSubjectObj().menu.forEach((group) => {
     const wrap = document.createElement('div');
     wrap.className = 'menu-group';
     const h = document.createElement('h3');
@@ -2553,12 +3121,15 @@ let animState = null;
 function buildAnimSteps(ls, pointText, pointIdx) {
   const skipWords = new Set(['int', 'char', 'float', 'double', 'void', 'bool', 'if', 'else', 'for', 'while', 'do', 'return', 'break', 'continue', 'switch', 'case', 'default', 'sizeof', 'printf', 'scanf', 'include', 'main', 'true', 'false']);
   const steps = [];
-  ls.code.forEach((line, idx) => {
+  (ls.code || []).forEach((line, idx) => {
     const t = line.trim();
     if (!t || t === '{' || t === '}') return;
     steps.push({ codeIdx: idx, line: t });
   });
-  if (!steps.length) return [{ codeIdx: 0, caption: pointText, values: [], tokens: [] }];
+  if (!steps.length) {
+    const tokens = [...new Set(pointText.match(/[A-Za-z]{4,}/g) || [])].slice(0, 6);
+    return [{ codeIdx: -1, caption: pointText, values: [], tokens }];
+  }
   const start = Math.min(pointIdx, steps.length - 1);
   return steps.slice(start).map((s, k) => {
     const codeOnly = s.line.split('//')[0].replace(/"[^"]*"/g, '""');
@@ -2683,7 +3254,8 @@ function togglePointAnim(pointIdx, pointText, li, btn, panel, ls) {
 
 function showTopic(id) {
   closeAnim();
-  const item = FLAT_MENU.find((it) => it.id === id);
+  const flat = flatMenu();
+  const item = flat.find((it) => it.id === id);
   if (!item) return;
   currentTopic = id;
   els.sideMenu.querySelectorAll('.menu-item').forEach((btn) => {
@@ -2705,7 +3277,7 @@ function showTopic(id) {
   els.playerWorkspace.hidden = true;
   els.lessonView.hidden = false;
 
-  els.lessonTag.textContent = item.group;
+  els.lessonTag.textContent = `${currentSubjectObj().label} • ${item.group}`;
   els.lessonTitle.textContent = ls.title;
   els.lessonLead.textContent = ls.lead;
   els.lessonPoints.innerHTML = '';
@@ -2729,9 +3301,18 @@ function showTopic(id) {
     li.appendChild(panel);
     els.lessonPoints.appendChild(li);
   });
-  els.lessonCode.innerHTML = ls.code
-    .map((text, idx) => `<div class="code-line"><span class="line-num">${idx + 1}</span><span class="line-text">${highlightLine(text, 'c')}</span></div>`)
-    .join('');
+  if (ls.drive) {
+    els.lessonCodeCard.hidden = true;
+    els.lessonSourceCard.hidden = false;
+    els.lessonSourceName.textContent = ls.drive.name;
+    els.lessonSourceLink.href = `https://drive.google.com/file/d/${ls.drive.id}/view?usp=sharing`;
+  } else {
+    els.lessonCodeCard.hidden = false;
+    els.lessonSourceCard.hidden = true;
+    els.lessonCode.innerHTML = ls.code
+      .map((text, idx) => `<div class="code-line"><span class="line-num">${idx + 1}</span><span class="line-text">${highlightLine(text, 'c')}</span></div>`)
+      .join('');
+  }
   if (ls.note) {
     els.lessonNote.hidden = false;
     els.lessonNote.textContent = ls.note;
@@ -2739,9 +3320,9 @@ function showTopic(id) {
     els.lessonNote.hidden = true;
   }
 
-  const idx = FLAT_MENU.findIndex((it) => it.id === id);
-  const prev = FLAT_MENU[idx - 1];
-  const next = FLAT_MENU[idx + 1];
+  const idx = flat.findIndex((it) => it.id === id);
+  const prev = flat[idx - 1];
+  const next = flat[idx + 1];
   els.lessonPrev.disabled = !prev;
   els.lessonNext.disabled = !next;
   els.lessonPrev.textContent = prev ? `← ${prev.label}` : '← Sebelumnya';
@@ -2840,12 +3421,14 @@ els.navPills.forEach((pill) => {
 });
 
 els.lessonPrev.addEventListener('click', () => {
-  const idx = FLAT_MENU.findIndex((it) => it.id === currentTopic);
-  if (idx > 0) showTopic(FLAT_MENU[idx - 1].id);
+  const flat = flatMenu();
+  const idx = flat.findIndex((it) => it.id === currentTopic);
+  if (idx > 0) showTopic(flat[idx - 1].id);
 });
 els.lessonNext.addEventListener('click', () => {
-  const idx = FLAT_MENU.findIndex((it) => it.id === currentTopic);
-  if (idx >= 0 && idx < FLAT_MENU.length - 1) showTopic(FLAT_MENU[idx + 1].id);
+  const flat = flatMenu();
+  const idx = flat.findIndex((it) => it.id === currentTopic);
+  if (idx >= 0 && idx < flat.length - 1) showTopic(flat[idx + 1].id);
 });
 
 els.codeTabs.forEach((tab) => {
@@ -2880,6 +3463,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Initialize
+renderSubjects();
 renderMenu();
 setModule('bubble');
 loadArray(DEFAULT_ARRAY);

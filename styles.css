@@ -1007,6 +1007,79 @@ select:focus-visible {
   }
 }
 
+/* Subject selector (top of sidebar) */
+.subject-head {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 0.6rem 0.25rem;
+}
+
+.subject-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.subject-btn {
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 0.9rem 1.05rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.subject-btn:hover {
+  color: var(--text);
+  border-color: #3b4a68;
+}
+
+.subject-btn.active {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.55);
+  color: var(--text);
+}
+
+.subject-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.lesson-source-name {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: #dbeafe;
+  word-break: break-all;
+  margin-bottom: 0.5rem;
+}
+
+.lesson-source-desc {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.lesson-source-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
 /* Per-point animation */
 .point-item {
   display: flex;
