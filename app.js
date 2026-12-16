@@ -3187,6 +3187,49 @@ function fmtAnimVal(v) {
   return String(v);
 }
 
+function resolveAnimSubscripts(e, env) {
+  let out = String(e);
+  for (let iter = 0; iter < 8; iter++) {
+    let changed = false;
+    out = out.replace(/([A-Za-z_]\w*)((?:\[[^\]]+\])+)/g, (whole, name, brackets) => {
+      let cur = env ? env[name] : undefined;
+      if (cur === undefined) return whole;
+      const idxTexts = [...brackets.matchAll(/\[([^\]]+)\]/g)].map((x) => x[1]);
+      for (const idxText of idxTexts) {
+        const idx = evalAnimExpr(idxText, env);
+        if (idx === null || !Number.isFinite(Number(idx))) return '__BAD__';
+        const i = Math.trunc(Number(idx));
+        if (Array.isArray(cur) || typeof cur === 'string') {
+          if (cur[i] === undefined) return '__BAD__';
+          cur = cur[i];
+        } else {
+          return '__BAD__';
+        }
+      }
+      changed = true;
+      return typeof cur === 'number' ? `(${cur})` : typeof cur === 'string' ? `(${JSON.stringify(cur)})` : '__BAD__';
+    });
+    if (!changed) break;
+  }
+  return out;
+}
+
+function parseAnimInit(text, env) {
+  const t = String(text || '').trim();
+  if (t.startsWith('{') && t.endsWith('}')) {
+    const inner = t.slice(1, -1).trim();
+    if (!inner) return [];
+    return splitTopLevel(inner, ',').map((part) => parseAnimInit(part, env));
+  }
+  return evalAnimExpr(t, env);
+}
+
+function flattenAnimInit(v, out) {
+  if (Array.isArray(v)) v.forEach((x) => flattenAnimInit(x, out));
+  else if (typeof v === 'number') out.push(v);
+  return out;
+}
+
 function evalAnimExpr(expr, env) {
   if (expr === null || expr === undefined) return null;
   let e = String(expr).trim().replace(/;$/, '');
@@ -3197,6 +3240,11 @@ function evalAnimExpr(expr, env) {
   }
   if (/^"((?:[^"\\]|\\.)*)"$/.test(e)) {
     return e.slice(1, -1).replace(/\\n/g, '\n').replace(/\\"/g, '"');
+  }
+  e = resolveAnimSubscripts(e, env);
+  if (/^[A-Za-z_]\w*$/.test(e)) {
+    const lone = env ? env[e] : undefined;
+    if (typeof lone === 'string') return lone;
   }
   let ok = true;
   e = e.replace(/[A-Za-z_]\w*/g, (name) => {
@@ -3217,7 +3265,7 @@ function evalAnimExpr(expr, env) {
 }
 
 function evalAnimCond(cond, env) {
-  let e = String(cond).trim();
+  let e = resolveAnimSubscripts(String(cond).trim(), env);
   let ok = true;
   e = e.replace(/[A-Za-z_]\w*/g, (name) => {
     const v = env ? env[name] : undefined;
@@ -3287,7 +3335,8 @@ function applyAnimAssignment(text, env, isDecl) {
     if (typeof old !== 'number' || rhs === null) return null;
     const ops = { '+=': old + rhs, '-=': old - rhs, '*=': old * rhs, '/=': old / rhs, '%=': old % rhs };
     env[comp[1]] = ops[comp[2]];
-    return { chips: [`${comp[1]} = ${fmtAnimVal(env[comp[1]])}`], bits: [`${comp[1]} ${comp[2]} ${fmtAnimVal(rhs)} → ${comp[1]} sekarang ${fmtAnimVal(env[comp[1]])}`] };
+    const verb = comp[2] === '+=' ? 'ditambahkan' : comp[2] === '-=' ? 'dikurangi' : 'diubah';
+    return { chips: [`${comp[1]} = ${fmtAnimVal(env[comp[1]])}`], bits: [`${comp[1]} ${comp[2]} ${fmtAnimVal(rhs)} — ${comp[1]} ${verb} menjadi ${fmtAnimVal(env[comp[1]])}`] };
   }
   if (!clean.includes('=')) return null;
   const eqParts = splitTopLevel(clean.replace(/=/g, '\u0001'), '\u0001').map((p) => p.trim());
@@ -3301,6 +3350,36 @@ function applyAnimAssignment(text, env, isDecl) {
     const name = t.match(/^[A-Za-z_]\w*/);
     if (!name) return;
     const varName = name[0];
+    const bracketText = t.slice(varName.length).match(/^(?:\[[^\]]+\])+/);
+    if (bracketText) {
+      const idxTexts = [...bracketText[0].matchAll(/\[([^\]]+)\]/g)].map((x) => x[1]);
+      let container = env[varName];
+      let okSub = Array.isArray(container);
+      const idxVals = [];
+      for (const idxText of idxTexts) {
+        const iv = evalAnimExpr(idxText, env);
+        if (iv === null || !Number.isFinite(Number(iv))) { okSub = false; break; }
+        idxVals.push(Math.trunc(Number(iv)));
+      }
+      if (okSub) {
+        let targetArr = container;
+        for (let i = 0; i < idxVals.length - 1; i++) {
+          targetArr = targetArr[idxVals[i]];
+          if (!Array.isArray(targetArr)) { okSub = false; break; }
+        }
+      }
+      if (!okSub) { chips.push(`${varName}${bracketText[0]} = ${fmtAnimVal(value === null ? rhsRaw : value)}`); return; }
+      const lastIdx = idxVals[idxVals.length - 1];
+      if (value === null) return;
+      let arrRef = container;
+      for (let i = 0; i < idxVals.length - 1; i++) arrRef = arrRef[idxVals[i]];
+      const oldElem = arrRef[lastIdx];
+      arrRef[lastIdx] = value;
+      const label = `${varName}${bracketText[0]}`;
+      chips.push(`${label} = ${fmtAnimVal(value)}`);
+      bits.push(oldElem === undefined ? `${label} diisi ${fmtAnimVal(value)}` : `${label} ditimpa: ${fmtAnimVal(oldElem)} → ${fmtAnimVal(value)}`);
+      return;
+    }
     const old = env[varName];
     env[varName] = value === null ? rhsRaw.replace(/^"|"$/g, '') : value;
     chips.push(`${varName} = ${fmtAnimVal(env[varName])}`);
@@ -3335,14 +3414,27 @@ function buildLessonSteps(ls) {
       return;
     }
 
-    m = code.match(/([A-Za-z_]\w*)\s*\[[^\]]*\]\s*=\s*\{([^}]*)\}/);
-    if (m) {
-      const vals = splitTopLevel(m[2], ',').map((x) => evalAnimExpr(x, env)).filter((v) => v !== null);
-      env[m[1]] = vals;
-      step.values = vals;
-      step.caption = `Array ${m[1]} dibuat berisi ${vals.length} elemen (${vals.join(', ')}). Elemen pertama berindeks 0, terakhir berindeks ${vals.length - 1}.`;
-      steps.push(step);
-      return;
+    m = code.match(/([A-Za-z_]\w*)\s*(?:\[[^\]]*\])+\s*=\s*/);
+    if (m && code.includes('{', m.index + m[0].length)) {
+      const braceStart = code.indexOf('{', m.index + m[0].length);
+      let depth = 0;
+      let braceEnd = -1;
+      for (let ci = braceStart; ci < code.length; ci++) {
+        if (code[ci] === '{') depth++;
+        else if (code[ci] === '}') { depth--; if (depth === 0) { braceEnd = ci; break; } }
+      }
+      if (braceEnd > braceStart) {
+        const parsed = parseAnimInit(code.slice(braceStart, braceEnd + 1), env);
+        env[m[1]] = parsed;
+        const flat = flattenAnimInit(parsed, []);
+        step.values = flat;
+        const nested = Array.isArray(parsed) && parsed.some((x) => Array.isArray(x));
+        step.caption = nested
+          ? `Array 2 dimensi ${m[1]} dibuat dari kurung kurawal bersarang (${flat.join(', ')}). Elemen diakses per baris lalu kolom: ${m[1]}[baris][kolom] — misalnya ${m[1]}[1][2] adalah baris ke-2, kolom ke-3.`
+          : `Array ${m[1]} dibuat berisi ${flat.length} elemen (${flat.join(', ')}). Elemen pertama berindeks 0, terakhir berindeks ${flat.length - 1}.`;
+        steps.push(step);
+        return;
+      }
     }
 
     if (/printf\s*\(/.test(code)) {
@@ -3379,12 +3471,13 @@ function buildLessonSteps(ls) {
         return String(txt || '').trim();
       };
       step.caption = `for adalah perulangan berencana: mulai dari "${parts[0] || ''}", selama kondisi "${parts[1] || ''}" masih benar, jalankan badan loop — lalu "${parts[2] || ''}" sebelum putaran berikutnya.`;
-      step.chips = [chipGet(parts[0]), chipGet(parts[1]), String(parts[2] || '').trim()].filter(Boolean);
+      step.chips = [...new Set([chipGet(parts[0]), chipGet(parts[1]), String(parts[2] || '').trim()].filter(Boolean))];
       steps.push(step);
       return;
     }
 
-    m = code.match(/^(while|if|else\s+if)\s*\(([\s\S]*)\)\s*\{?\s*$/);
+    const codeNB = code.replace(/^\}\s*/, '');
+    m = codeNB.match(/^(while|if|else\s+if)\s*\(([\s\S]*)\)\s*\{?\s*;?\s*$/);
     if (m) {
       const kind = m[1].replace(/\s+/g, ' ');
       const cond = m[2];
@@ -3398,7 +3491,7 @@ function buildLessonSteps(ls) {
       steps.push(step);
       return;
     }
-    if (/^else\b/.test(code)) {
+    if (/^else\b/.test(codeNB)) {
       step.caption = 'else hanya berjalan kalau kondisi if/else-if di atasnya FALSE — ia adalah cabang "selain itu".';
       step.chips = ['else — cabang selainnya'];
       steps.push(step);
@@ -3505,19 +3598,29 @@ function buildLessonSteps(ls) {
 function buildNoCodeSteps(pointText) {
   const sentences = String(pointText || '').split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
   const chunks = sentences.length ? sentences : [String(pointText || '')];
-  const terms = [...new Set(
-    (String(pointText || '').match(/`[^`]+`|"[^"]+"|'[^']+'|[A-Z][A-Za-z]+(?:\s[A-Z][a-z]+)?/g) || [])
-      .map((t) => t.replace(/[`"']/g, '').trim())
-      .filter((t) => t.length > 1)
-  )];
-  const wordChips = (text) => [...new Set(text.match(/[A-Za-z]{4,}/g) || [])].slice(0, 6);
+  const stop = new Set(['yang', 'dan', 'untuk', 'dari', 'dengan', 'adalah', 'ini', 'itu', 'bila', 'hanya', 'baru', 'satu', 'akan', 'bisa', 'pada', 'dalam', 'atau', 'juga', 'tidak', 'ada', 'oleh', 'saat', 'setiap', 'sebuah', 'karena', 'tetapi', 'namun', 'seperti', 'antara', 'tanpa', 'sebelum', 'sesudah', 'ketika', 'sehingga', 'sebuah', 'adalah', 'merupakan', 'digunakan', 'memiliki']);
+  const keywordChips = (text) => {
+    const picked = [];
+    const push = (t) => {
+      const v = String(t || '').trim();
+      if (v && v.length > 1 && !picked.some((x) => x.toLowerCase() === v.toLowerCase())) picked.push(v);
+    };
+    (String(text || '').match(/\([^)]{3,40}\)|`[^`]+`|"[^"]+"|'[^']{2,}'/g) || []).forEach((t) => push(t.replace(/^\(|\)$/g, '').trim()));
+    (String(text || '').match(/[A-Za-z][A-Za-z-]*/g) || []).forEach((w) => {
+      if (w.length >= 5 && !stop.has(w.toLowerCase())) push(w);
+    });
+    (String(text || '').match(/[A-Za-z][A-Za-z-]*/g) || []).forEach((w) => {
+      if (w.length >= 4 && !stop.has(w.toLowerCase())) push(w);
+    });
+    return picked.slice(0, 6);
+  };
   if (chunks.length === 1) {
     return [{
       codeIdx: -1,
       line: '',
       caption: chunks[0],
       values: [],
-      chips: (terms.length ? terms : wordChips(chunks[0])).slice(0, 6),
+      chips: keywordChips(chunks[0]),
     }];
   }
   return chunks.map((chunk, i) => ({
@@ -3525,20 +3628,100 @@ function buildNoCodeSteps(pointText) {
     line: i === 0 ? '' : chunks[i - 1].slice(0, 80),
     caption: i === 0 ? chunk : `Lanjut: ${chunk}`,
     values: [],
-    chips: (terms.length ? terms.slice(i * 3, i * 3 + 6) : wordChips(chunk)),
+    chips: keywordChips(chunk),
   }));
+}
+
+function animStemToken(tok) {
+  let t = String(tok || '').toLowerCase();
+  t = t.replace(/^(meng|meny|men|me|di|ber|ter|se|pe)/, '');
+  t = t.replace(/(kan|an|nya)$/, '');
+  return t.length >= 3 ? t : String(tok || '').toLowerCase();
+}
+
+function animPointTokens(text) {
+  const lower = String(text || '').toLowerCase();
+  const words = lower.match(/[a-z_][a-z0-9_]*/g) || [];
+  const nums = lower.match(/\d+(?:\.\d+)?/g) || [];
+  const syms = lower.match(/==|<=|>=|!=|&&|\|\||\+\+|--|<<|>>/g) || [];
+  const stop = new Set(['yang', 'dan', 'untuk', 'dari', 'dengan', 'adalah', 'ini', 'itu', 'bila', 'hanya', 'baru', 'satu', 'akan', 'bisa', 'pada', 'dalam', 'atau', 'juga', 'tidak', 'ada', 'oleh', 'saat', 'tiap', 'setiap', 'sebuah', 'baris', 'kode']);
+  const set = new Set();
+  words.forEach((w) => { if (w.length >= 3 && !stop.has(w)) set.add(w); });
+  nums.forEach((x) => set.add(x));
+  syms.forEach((x) => set.add(x));
+  return [...set];
+}
+
+function animTokenMatch(a, b) {
+  const x = String(a).toLowerCase();
+  const y = String(b).toLowerCase();
+  if (x === y) return 1;
+  if (animStemToken(x) === animStemToken(y) && animStemToken(x).length >= 3) return 0.8;
+  let suffix = 0;
+  while (suffix < Math.min(x.length, y.length) && x[x.length - 1 - suffix] === y[y.length - 1 - suffix]) suffix++;
+  if (suffix >= 4) return 0.7;
+  return 0;
+}
+
+function animStepTokens(step) {
+  const lineToks = new Set([...animPointTokens(step.line || ''), ...(String(step.line || '').match(/==|<=|>=|!=|&&|\|\||\+\+|--/g) || [])]);
+  let capText = step.caption || '';
+  if (/printf\s*\(/.test(step.line || '')) {
+    const qm = capText.match(/"([^"]*)"/);
+    capText = qm ? qm[1] : '';
+  } else {
+    capText = capText.split('.')[0];
+  }
+  const capToks = new Set(animPointTokens(capText));
+  const chipToks = new Set(animPointTokens((step.chips || []).join(' ')));
+  return { lineToks, capToks, chipToks };
+}
+
+function animPointStepScore(pointToks, stepToks) {
+  let score = 0;
+  pointToks.forEach((pt) => {
+    let best = 0;
+    stepToks.lineToks.forEach((st) => { best = Math.max(best, animTokenMatch(pt, st) * 3); });
+    stepToks.chipToks.forEach((st) => { best = Math.max(best, animTokenMatch(pt, st) * 2); });
+    stepToks.capToks.forEach((st) => { best = Math.max(best, animTokenMatch(pt, st)); });
+    score += best;
+  });
+  return score;
 }
 
 function buildAnimSteps(ls, pointText, pointIdx) {
   const all = buildLessonSteps(ls);
   if (!all.length) return buildNoCodeSteps(pointText);
-  const totalPoints = Math.max(1, (ls.points || []).length);
+  const points = (ls.points || []).length ? ls.points : [pointText];
+  const totalPoints = Math.max(1, points.length);
   const n = all.length;
-  let start = Math.floor((pointIdx * n) / totalPoints);
-  let end = Math.floor(((pointIdx + 1) * n) / totalPoints);
-  if (end <= start) end = Math.min(n, start + 1);
-  if (start >= n) start = n - 1;
-  const segment = all.slice(start, end);
+  const stepToks = all.map(animStepTokens);
+  const anchors = [];
+  let prevAnchor = 0;
+  points.forEach((pText, pi) => {
+    const pt = animPointTokens(pText);
+    const expected = Math.floor((pi * n) / totalPoints);
+    let bestIdx = Math.min(n - 1, Math.max(prevAnchor, expected));
+    let bestScore = -Infinity;
+    for (let si = prevAnchor; si < n; si++) {
+      const sc = animPointStepScore(pt, stepToks[si]) - Math.abs(si - expected) * 0.15;
+      if (sc > bestScore) { bestScore = sc; bestIdx = si; }
+    }
+    anchors.push(bestIdx);
+    prevAnchor = bestIdx;
+  });
+  let segment;
+  if (totalPoints > n) {
+    segment = [all[Math.min(n - 1, Math.max(0, anchors[pointIdx] ?? 0))]];
+  } else {
+    const anchor = Math.min(n - 1, Math.max(0, anchors[pointIdx] ?? 0));
+    let end = n;
+    for (let pi = pointIdx + 1; pi < totalPoints; pi++) {
+      if (anchors[pi] > anchor) { end = anchors[pi]; break; }
+    }
+    segment = all.slice(anchor, end);
+    if (!segment.length) segment = [all[anchor]];
+  }
   return segment.map((s, k) => ({
     ...s,
     caption: k === 0
