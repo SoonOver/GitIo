@@ -1231,6 +1231,744 @@ select:focus-visible {
   text-align: right;
 }
 
+/* Theme picker */
+.theme-control {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.theme-control select {
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* Theme: Ryoku (like ryoku.dev — black paper, bone ink, burnt-orange signal) */
+:root[data-theme='ryoku'] {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-2: #171410;
+  --border: #332d25;
+  --text: #cdc4ba;
+  --text-muted: #a79f94;
+  --primary: #ce5e32;
+  --primary-hover: #e06c3a;
+  --compare: #d99a2b;
+  --swap: #e0483a;
+  --sorted: #6daf8c;
+  --bar-default: #4a443c;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+:root[data-theme='ryoku'] body {
+  background-color: #000;
+  background-image: radial-gradient(900px 520px at 85% -10%, rgba(206, 94, 50, 0.09), transparent 60%);
+}
+
+:root[data-theme='ryoku'] .topbar {
+  background: rgba(0, 0, 0, 0.88);
+  border-bottom-color: #332d25;
+}
+
+:root[data-theme='ryoku'] .brand h1,
+:root[data-theme='ryoku'] .intro-bar h2,
+:root[data-theme='ryoku'] .lesson-head h2 {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+}
+
+:root[data-theme='ryoku'] .tag,
+:root[data-theme='ryoku'] .menu-group h3,
+:root[data-theme='ryoku'] .subject-head,
+:root[data-theme='ryoku'] .metric-label {
+  font-family: 'Space Mono', ui-monospace, monospace;
+  letter-spacing: 0.08em;
+}
+
+:root[data-theme='ryoku'] .brand-badge {
+  background: #ce5e32;
+  box-shadow: none;
+  border-radius: 6px;
+}
+
+:root[data-theme='ryoku'] .stage {
+  background: radial-gradient(120% 90% at 50% 0%, rgba(206, 94, 50, 0.08), transparent 62%),
+    radial-gradient(circle at top, #111009 0%, #050505 75%);
+}
+
+:root[data-theme='ryoku'] .bar {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(180deg, #6b6257, #3a352d);
+}
+
+:root[data-theme='ryoku'] .bar-wrap.sorted .bar {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(180deg, #6daf8c, #47755d);
+  box-shadow: 0 0 14px rgba(109, 175, 140, 0.3);
+}
+
+:root[data-theme='ryoku'] .btn-primary {
+  background: linear-gradient(180deg, #dd6a3b, #ce5e32);
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .btn-primary:hover {
+  background: linear-gradient(180deg, #e57a4a, #ce5e32);
+}
+
+:root[data-theme='ryoku'] .menu-item.active,
+:root[data-theme='ryoku'] .subject-btn.active {
+  background: rgba(206, 94, 50, 0.16);
+  border-color: rgba(206, 94, 50, 0.55);
+}
+
+:root[data-theme='ryoku'] .code-line.active {
+  background: rgba(206, 94, 50, 0.2);
+  box-shadow: inset 0 0 24px rgba(206, 94, 50, 0.08);
+}
+
+:root[data-theme='ryoku'] .caption-box {
+  color: #e8dccb;
+  background: rgba(10, 10, 10, 0.85);
+}
+
+:root[data-theme='ryoku'] .tok-keyword {
+  color: #e8975a;
+}
+
+:root[data-theme='ryoku'] .lang-badge {
+  color: #e8975a;
+  background: rgba(206, 94, 50, 0.14);
+  border-color: rgba(206, 94, 50, 0.4);
+}
+
+:root[data-theme='ryoku'] .sync-badge {
+  color: #6daf8c;
+  background: rgba(109, 175, 140, 0.14);
+}
+
+:root[data-theme='ryoku'] .lesson-points {
+  color: #cfc6b8;
+}
+
+:root[data-theme='ryoku'] .lesson-code {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme='ryoku'] .point-anim {
+  background: radial-gradient(120% 90% at 50% 0%, rgba(206, 94, 50, 0.08), transparent 62%),
+    radial-gradient(circle at top, #111009 0%, #050505 75%);
+}
+
+:root[data-theme='ryoku'] .anim-caption {
+  color: #e8dccb;
+}
+
+/* Ryoku overhaul: flat paper, square corners, bone buttons, Ryoku assets */
+:root[data-theme='ryoku'] {
+  --radius: 3px;
+  --radius-lg: 4px;
+}
+
+:root[data-theme='ryoku'] * {
+  scrollbar-color: #4a443c #000;
+}
+
+:root[data-theme='ryoku'] ::selection {
+  background: #ce5e32;
+  color: #000;
+}
+
+:root[data-theme='ryoku'] body {
+  background-color: #000;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.94)),
+    url('assets/ryoku-showroom.webp');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+:root[data-theme='ryoku'] .brand-badge {
+  background: url('assets/ryoku-mark.svg') center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  width: 46px;
+  height: 36px;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .player-card,
+:root[data-theme='ryoku'] .code-card,
+:root[data-theme='ryoku'] .lesson-card,
+:root[data-theme='ryoku'] .metric-card {
+  background: #050505;
+  border: 1px solid #2a251e;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .btn,
+:root[data-theme='ryoku'] .subject-btn,
+:root[data-theme='ryoku'] .menu-item,
+:root[data-theme='ryoku'] .theme-control select,
+:root[data-theme='ryoku'] .array-controls input,
+:root[data-theme='ryoku'] .speed-control select,
+:root[data-theme='ryoku'] .code-tab {
+  border-radius: 3px;
+}
+
+:root[data-theme='ryoku'] .btn {
+  font-family: 'Space Mono', ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.8rem;
+}
+
+:root[data-theme='ryoku'] .btn-primary {
+  background: #cdc4ba;
+  border-color: #cdc4ba;
+  color: #000;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .btn-primary:hover {
+  background: #ce5e32;
+  border-color: #ce5e32;
+  color: #fff;
+}
+
+:root[data-theme='ryoku'] .btn-secondary,
+:root[data-theme='ryoku'] .btn-icon {
+  background: transparent;
+  border: 1px solid #4a443c;
+  color: #cdc4ba;
+}
+
+:root[data-theme='ryoku'] .btn-secondary:hover,
+:root[data-theme='ryoku'] .btn-icon:hover {
+  background: rgba(205, 196, 186, 0.08);
+  border-color: #cdc4ba;
+}
+
+:root[data-theme='ryoku'] .subject-btn {
+  background: #050505;
+  border-color: #2a251e;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .subject-btn.active {
+  background: #cdc4ba;
+  border-color: #cdc4ba;
+  color: #000;
+}
+
+:root[data-theme='ryoku'] .menu-item {
+  border-left: 3px solid transparent;
+  border-radius: 3px;
+}
+
+:root[data-theme='ryoku'] .menu-item:hover {
+  background: rgba(205, 196, 186, 0.07);
+}
+
+:root[data-theme='ryoku'] .menu-item.active {
+  background: rgba(205, 196, 186, 0.07);
+  border-color: transparent;
+  border-left-color: #ce5e32;
+  color: #e8dccb;
+}
+
+:root[data-theme='ryoku'] .theme-control select,
+:root[data-theme='ryoku'] .array-controls input,
+:root[data-theme='ryoku'] .speed-control select {
+  background: #050505;
+  border-color: #4a443c;
+  font-family: 'Space Mono', ui-monospace, monospace;
+}
+
+:root[data-theme='ryoku'] .tag {
+  color: #ce5e32;
+}
+
+:root[data-theme='ryoku'] .metric-value {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.3rem;
+  color: #e8dccb;
+}
+
+:root[data-theme='ryoku'] .stage {
+  position: relative;
+  background: linear-gradient(rgba(0, 0, 0, 0.84), rgba(0, 0, 0, 0.9)),
+    url('assets/ryoku-showroom.webp') center 35% / cover;
+  border: 1px solid #2a251e;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .bars-container {
+  position: relative;
+  z-index: 2;
+}
+
+:root[data-theme='ryoku'] .caption-box {
+  position: relative;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid #2a251e;
+  border-left: 3px solid #ce5e32;
+  border-radius: 3px;
+  color: #e8dccb;
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+}
+
+:root[data-theme='ryoku'] .bar {
+  background-image: none;
+  background-color: #3a352d;
+  border-radius: 2px 2px 0 0;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .bar-wrap.compare .bar {
+  background: #ce5e32;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .bar-wrap.swap .bar {
+  background: #e0483a;
+  background-image: none;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .bar-wrap.sorted .bar {
+  background: #6daf8c;
+  background-image: none;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .code-block,
+:root[data-theme='ryoku'] .lesson-code {
+  background: #000;
+}
+
+:root[data-theme='ryoku'] .code-tab {
+  font-family: 'Space Mono', ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+}
+
+:root[data-theme='ryoku'] .code-tab.active {
+  background: #cdc4ba;
+  color: #000;
+}
+
+:root[data-theme='ryoku'] .tok-number {
+  color: #e8dccb;
+}
+
+:root[data-theme='ryoku'] .lang-badge,
+:root[data-theme='ryoku'] .sync-badge {
+  border-radius: 3px;
+  font-family: 'Space Mono', ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+:root[data-theme='ryoku'] .dot {
+  border-radius: 2px;
+}
+
+:root[data-theme='ryoku'] .lesson-card h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.2rem;
+}
+
+:root[data-theme='ryoku'] .lesson-note {
+  background: rgba(206, 94, 50, 0.08);
+  border-color: rgba(206, 94, 50, 0.4);
+  color: #e8b08a;
+  border-radius: 3px;
+}
+
+:root[data-theme='ryoku'] .anim-bar {
+  background-image: none;
+  background-color: #3a352d;
+  border-radius: 2px 2px 0 0;
+}
+
+:root[data-theme='ryoku'] .anim-bar.new {
+  background: #ce5e32;
+  background-image: none;
+}
+
+:root[data-theme='ryoku'] .anim-chip.new {
+  background: rgba(206, 94, 50, 0.18);
+  border-color: #ce5e32;
+  color: #e8dccb;
+}
+
+:root[data-theme='ryoku'] .anim-caption {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+}
+
+:root[data-theme='ryoku'] #scrubber::-webkit-scrollbar-thumb,
+:root[data-theme='ryoku'] #scrubber::-webkit-slider-thumb {
+  border-radius: 2px;
+  background: #cdc4ba;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .footer {
+  font-family: 'Space Mono', ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+}
+
+/* Ryoku treatment for the remaining chrome: mono micro-labels, hairlines, flat controls */
+:root[data-theme='ryoku'] .tag,
+:root[data-theme='ryoku'] .metric-label,
+:root[data-theme='ryoku'] .subtitle,
+:root[data-theme='ryoku'] .live-stats,
+:root[data-theme='ryoku'] .legend,
+:root[data-theme='ryoku'] .speed-control,
+:root[data-theme='ryoku'] .time-label,
+:root[data-theme='ryoku'] .anim-count,
+:root[data-theme='ryoku'] .bar-index {
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+:root[data-theme='ryoku'] .lead {
+  color: #b0a9a0;
+  font-size: 1rem;
+  max-width: 680px;
+}
+
+:root[data-theme='ryoku'] .intro-bar h2 {
+  font-size: clamp(2rem, 3.2vw, 2.9rem);
+  letter-spacing: -0.01em;
+}
+
+:root[data-theme='ryoku'] .intro-bar,
+:root[data-theme='ryoku'] .player-header,
+:root[data-theme='ryoku'] .player-controls,
+:root[data-theme='ryoku'] .code-header,
+:root[data-theme='ryoku'] .topbar {
+  border-color: #2a251e;
+}
+
+:root[data-theme='ryoku'] .player-header {
+  background: #050505;
+}
+
+:root[data-theme='ryoku'] .player-controls {
+  background: #050505;
+}
+
+:root[data-theme='ryoku'] .live-stats {
+  color: #958f87;
+  gap: 1.1rem;
+}
+
+:root[data-theme='ryoku'] .live-stats strong {
+  color: #e8dccb;
+}
+
+:root[data-theme='ryoku'] .metric-card {
+  border-radius: 3px;
+  padding: 0.7rem 1rem;
+}
+
+:root[data-theme='ryoku'] .metric-card:hover {
+  border-color: #ce5e32;
+}
+
+:root[data-theme='ryoku'] #scrubber::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    #ce5e32 0%,
+    #ce5e32 var(--progress, 0%),
+    #2a251e var(--progress, 0%),
+    #2a251e 100%
+  );
+}
+
+:root[data-theme='ryoku'] #scrubber::-webkit-slider-thumb {
+  width: 10px;
+  height: 16px;
+  margin-top: -7px;
+  border-radius: 1px;
+  background: #cdc4ba;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] #scrubber::-moz-range-track {
+  height: 2px;
+  background: #2a251e;
+}
+
+:root[data-theme='ryoku'] #scrubber::-moz-range-progress {
+  height: 2px;
+  background: #ce5e32;
+}
+
+:root[data-theme='ryoku'] #scrubber::-moz-range-thumb {
+  width: 10px;
+  height: 16px;
+  border-radius: 1px;
+  background: #cdc4ba;
+  box-shadow: none;
+}
+
+:root[data-theme='ryoku'] .dot {
+  width: 8px;
+  height: 8px;
+}
+
+:root[data-theme='ryoku'] .topbar-inner {
+  padding: 1rem 1.5rem;
+}
+
+:root[data-theme='ryoku'] .brand h1 {
+  font-size: 1.2rem;
+}
+
+:root[data-theme='ryoku'] .brand-badge {
+  width: 52px;
+  height: 40px;
+}
+
+:root[data-theme='ryoku'] .theme-control {
+  font-family: 'Space Mono', ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+}
+
+:root[data-theme='ryoku'] .sidebar {
+  border-right: 1px solid #1c1915;
+}
+
+:root[data-theme='ryoku'] .menu-group h3,
+:root[data-theme='ryoku'] .subject-head {
+  color: #958f87;
+}
+
+:root[data-theme='ryoku'] .point-anim-btn,
+:root[data-theme='ryoku'] .lesson-nav .btn {
+  border-radius: 3px;
+}
+
+:root[data-theme='ryoku'] .point-item {
+  border-bottom: 1px solid #1c1915;
+  padding-bottom: 0.9rem;
+}
+
+:root[data-theme='ryoku'] .lesson-source-link {
+  border-radius: 3px;
+}
+
+:root[data-theme='ryoku'] .footer {
+  border-top-color: #2a251e;
+  color: #958f87;
+}
+
+/* Ryoku decorations on the stage (visible only in Ryoku theme) */
+.ryoku-deco {
+  display: none;
+}
+
+:root[data-theme='ryoku'] .ryoku-deco {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ryoku-deco-jp {
+  position: absolute;
+  right: 16px;
+  top: 20px;
+  writing-mode: vertical-rl;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.4em;
+  color: rgba(205, 196, 186, 0.55);
+}
+
+.ryoku-deco-circle {
+  position: absolute;
+  right: 64px;
+  top: 26px;
+  width: 170px;
+  height: 170px;
+  border: 1px solid rgba(205, 196, 186, 0.22);
+  border-radius: 50%;
+}
+
+.ryoku-deco-plus {
+  position: absolute;
+  font-family: 'Space Mono', monospace;
+  font-size: 1.1rem;
+  color: rgba(205, 196, 186, 0.45);
+}
+
+.ryoku-deco-plus.plus-tl {
+  left: 14px;
+  top: 10px;
+}
+
+.ryoku-deco-plus.plus-br {
+  right: 14px;
+  bottom: 10px;
+}
+
+/* Theme: Terang (light paper) */
+:root[data-theme='light'] {
+  --bg: #f5f2ec;
+  --surface: #fffdf8;
+  --surface-2: #ece7dd;
+  --border: #d8d0c2;
+  --text: #24211c;
+  --text-muted: #6f6a5f;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --compare: #d97706;
+  --swap: #dc2626;
+  --sorted: #059669;
+  --bar-default: #8ea0b5;
+  --shadow-sm: 0 1px 2px rgba(60, 50, 30, 0.12);
+}
+
+:root[data-theme='light'] body {
+  background-color: #f5f2ec;
+  background-image: radial-gradient(1100px 560px at 12% -12%, rgba(37, 99, 235, 0.07), transparent 62%);
+}
+
+:root[data-theme='light'] .topbar {
+  background: rgba(255, 253, 248, 0.92);
+}
+
+:root[data-theme='light'] .stage {
+  background: radial-gradient(120% 90% at 50% 0%, rgba(37, 99, 235, 0.06), transparent 62%),
+    radial-gradient(circle at top, #ffffff 0%, #f1ece1 78%);
+}
+
+:root[data-theme='light'] .bar {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(180deg, #93a5bb, #64748b);
+}
+
+:root[data-theme='light'] .caption-box {
+  background: #e8eefc;
+  color: #1e3a5f;
+}
+
+:root[data-theme='light'] .btn-secondary:hover,
+:root[data-theme='light'] .menu-item:hover,
+:root[data-theme='light'] .subject-btn:hover {
+  background: #e5e0d3;
+}
+
+:root[data-theme='light'] .lesson-points {
+  color: #4a453c;
+}
+
+:root[data-theme='light'] .lesson-code {
+  background: #f8f9fb;
+}
+
+:root[data-theme='light'] .code-card,
+:root[data-theme='light'] .player-card,
+:root[data-theme='light'] .lesson-card {
+  box-shadow: 0 1px 3px rgba(60, 50, 30, 0.1);
+}
+
+:root[data-theme='light'] .tok-keyword {
+  color: #7c3aed;
+}
+
+:root[data-theme='light'] .point-anim {
+  background: radial-gradient(120% 90% at 50% 0%, rgba(37, 99, 235, 0.06), transparent 62%),
+    radial-gradient(circle at top, #ffffff 0%, #f1ece1 78%);
+}
+
+:root[data-theme='light'] .anim-caption {
+  color: #1e3a5f;
+}
+
+/* Fixes for light text hardcoded in the base (dark) theme */
+:root[data-theme='ryoku'] .intro-bar h2 {
+  background: linear-gradient(90deg, #cdc4ba 0%, #e8dccb 55%, #ce5e32 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme='light'] .intro-bar h2 {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--text);
+}
+
+:root[data-theme='light'] .metric-value {
+  color: var(--text);
+}
+
+:root[data-theme='light'] .tag {
+  color: #2563eb;
+}
+
+:root[data-theme='light'] .metric-card:hover {
+  border-color: #b6ad9c;
+}
+
+:root[data-theme='light'] .lang-badge {
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+:root[data-theme='light'] .sync-badge {
+  color: #047857;
+  background: rgba(5, 150, 105, 0.12);
+}
+
+:root[data-theme='light'] .lesson-note {
+  color: #92400e;
+}
+
+:root[data-theme='light'] .tok-number {
+  color: #b45309;
+}
+
+:root[data-theme='light'] .anim-chip.new {
+  color: #92400e;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,

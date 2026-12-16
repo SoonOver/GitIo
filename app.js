@@ -2459,8 +2459,18 @@ const els = {
   lessonCodeCard: document.getElementById('lesson-code-card'),
   lessonSourceCard: document.getElementById('lesson-source-card'),
   lessonSourceName: document.getElementById('lesson-source-name'),
-  lessonSourceLink: document.getElementById('lesson-source-link')
+  lessonSourceLink: document.getElementById('lesson-source-link'),
+  themeSelect: document.getElementById('theme-select')
 };
+
+function applyTheme(theme) {
+  const t = ['default', 'ryoku', 'light'].includes(theme) ? theme : 'default';
+  if (document.documentElement) document.documentElement.dataset.theme = t;
+  if (els.themeSelect) els.themeSelect.value = t;
+  try {
+    localStorage.setItem('pap-theme', t);
+  } catch (e) { /* penyimpanan tidak tersedia */ }
+}
 
 function makeFrameFactory(initialArray) {
   const arr = [...initialArray];
@@ -3462,7 +3472,12 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+if (els.themeSelect) {
+  els.themeSelect.addEventListener('change', (e) => applyTheme(e.target.value));
+}
+
 // Initialize
+applyTheme(document.documentElement && document.documentElement.dataset.theme ? document.documentElement.dataset.theme : 'default');
 renderSubjects();
 renderMenu();
 setModule('bubble');

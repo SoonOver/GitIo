@@ -6,10 +6,16 @@
   <meta name="description" content="Visualisasi interaktif algoritma Bubble Sort untuk mata kuliah Perancangan Algoritma &amp; Pemrograman." />
   <meta name="theme-color" content="#0b0f17" />
   <title>Perancangan Algoritma &amp; Pemrograman — Bubble Sort</title>
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('pap-theme');
+      if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    } catch (e) { /* tema default dipakai */ }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;600&family=Space+Mono:wght@400;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -24,6 +30,14 @@
           <h1>Perancangan Algoritma &amp; Pemrograman</h1>
           <p class="subtitle">Visualisasi Interaktif Berbasis Kode</p>
         </div>
+      </div>
+      <div class="theme-control">
+        <label for="theme-select">Tema</label>
+        <select id="theme-select" aria-label="Pilih tema tampilan">
+          <option value="default">Default</option>
+          <option value="ryoku">Ryoku</option>
+          <option value="light">Terang</option>
+        </select>
       </div>
     </div>
   </header>
@@ -83,6 +97,12 @@
         </div>
 
         <div class="stage" id="stage">
+          <div class="ryoku-deco" aria-hidden="true">
+            <span class="ryoku-deco-jp">力と美のために</span>
+            <span class="ryoku-deco-circle"></span>
+            <span class="ryoku-deco-plus plus-tl">+</span>
+            <span class="ryoku-deco-plus plus-br">+</span>
+          </div>
           <div class="bars-container" id="bars-container"></div>
           <div class="caption-box" id="caption-box">
             Tekan <strong>Play</strong> untuk memulai animasi Bubble Sort.
