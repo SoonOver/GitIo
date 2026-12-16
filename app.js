@@ -2467,7 +2467,13 @@ const els = {
   homeAlgos: document.getElementById('home-algos'),
   homeStatSubjects: document.getElementById('home-stat-subjects'),
   homeStatTopics: document.getElementById('home-stat-topics'),
-  homeStatAlgos: document.getElementById('home-stat-algos')
+  homeStatAlgos: document.getElementById('home-stat-algos'),
+  previewOverlay: document.getElementById('drive-preview'),
+  previewFrame: document.getElementById('preview-frame'),
+  previewTitle: document.getElementById('preview-title'),
+  previewOpen: document.getElementById('preview-open'),
+  previewClose: document.getElementById('preview-close'),
+  lessonPreviewBtn: document.getElementById('lesson-preview-btn')
 };
 
 function applyTheme(theme) {
@@ -3269,6 +3275,29 @@ function togglePointAnim(pointIdx, pointText, li, btn, panel, ls) {
   playAnim();
 }
 
+let currentDriveFile = null;
+
+function openDrivePreview() {
+  if (!currentDriveFile || !els.previewOverlay) return;
+  els.previewTitle.textContent = currentDriveFile.name;
+  els.previewOpen.href = `https://drive.google.com/file/d/${currentDriveFile.id}/view?usp=sharing`;
+  els.previewFrame.src = `https://drive.google.com/file/d/${currentDriveFile.id}/preview`;
+  els.previewOverlay.hidden = false;
+  if (document.body && document.body.classList) document.body.classList.add('preview-open');
+  if (els.previewClose && typeof els.previewClose.focus === 'function') els.previewClose.focus();
+}
+
+function closeDrivePreview() {
+  if (!els.previewOverlay || els.previewOverlay.hidden) return;
+  els.previewOverlay.hidden = true;
+  if (els.previewFrame) {
+    if (typeof els.previewFrame.removeAttribute === 'function') els.previewFrame.removeAttribute('src');
+    else els.previewFrame.src = 'about:blank';
+  }
+  if (document.body && document.body.classList) document.body.classList.remove('preview-open');
+  if (els.lessonPreviewBtn && typeof els.lessonPreviewBtn.focus === 'function') els.lessonPreviewBtn.focus();
+}
+
 function subjectTopicCount(s) {
   return s.menu.reduce((n, g) => n + g.items.length, 0);
 }
@@ -3326,6 +3355,7 @@ function renderHome() {
 }
 
 function showHome() {
+  closeDrivePreview();
   pause();
   closeAnim();
   if (els.homeView) els.homeView.hidden = false;
@@ -3339,6 +3369,7 @@ function showHome() {
 }
 
 function showTopic(id) {
+  closeDrivePreview();
   closeAnim();
   const flat = flatMenu();
   const item = flat.find((it) => it.id === id);
@@ -3390,11 +3421,13 @@ function showTopic(id) {
     els.lessonPoints.appendChild(li);
   });
   if (ls.drive) {
+    currentDriveFile = ls.drive;
     els.lessonCodeCard.hidden = true;
     els.lessonSourceCard.hidden = false;
     els.lessonSourceName.textContent = ls.drive.name;
     els.lessonSourceLink.href = `https://drive.google.com/file/d/${ls.drive.id}/view?usp=sharing`;
   } else {
+    currentDriveFile = null;
     els.lessonCodeCard.hidden = false;
     els.lessonSourceCard.hidden = true;
     els.lessonCode.innerHTML = ls.code
@@ -3530,6 +3563,10 @@ els.codeTabs.forEach((tab) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeDrivePreview();
+    return;
+  }
   if (document.activeElement === els.customArray) return;
   if (els.homeView && !els.homeView.hidden) return;
   if (e.code === 'Space') {
@@ -3564,6 +3601,13 @@ if (homeCtaStart) {
 }
 const homeCtaAlgo = document.getElementById('home-cta-algo');
 if (homeCtaAlgo) homeCtaAlgo.addEventListener('click', () => openAlgoTopic('bubble'));
+if (els.lessonPreviewBtn) els.lessonPreviewBtn.addEventListener('click', openDrivePreview);
+if (els.previewClose) els.previewClose.addEventListener('click', closeDrivePreview);
+if (els.previewOverlay) {
+  els.previewOverlay.addEventListener('click', (e) => {
+    if (e.target === els.previewOverlay) closeDrivePreview();
+  });
+}
 
 // Initialize
 applyTheme(document.documentElement && document.documentElement.dataset.theme ? document.documentElement.dataset.theme : 'default');

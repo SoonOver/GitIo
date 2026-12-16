@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;600&family=Space+Mono:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;600&family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -53,45 +53,62 @@
   <main class="container">
     <section id="view-home" class="home-view">
       <div class="home-hero">
-        <div class="home-hero-text">
-          <p class="home-eyebrow"><span>GitIo — Situs Pembelajaran</span><span>力と美のために</span></p>
-          <h2 class="home-title">GitIo</h2>
-          <p class="home-tagline">
-            <span class="home-jp" lang="ja">力と美のために</span>
-            <em>for the sake of power and beauty</em>
-          </p>
-          <p class="home-lead">
-            Materi kuliah semester 1 dalam satu tempat: tujuh mata kuliah, modul bacaan
-            per poin dengan animasi kode, dan visualisasi algoritma interaktif yang
-            tersinkron baris demi baris dengan Pseudocode, Python, C++, dan C.
-          </p>
-          <div class="home-cta">
-            <button id="home-cta-start" class="btn btn-primary" type="button">Mulai Belajar →</button>
-            <button id="home-cta-algo" class="btn btn-secondary" type="button">Lihat Animasi Algoritma</button>
+        <span class="home-hero-circle" aria-hidden="true"></span>
+        <span class="home-hero-plus plus-tl" aria-hidden="true">+</span>
+        <span class="home-hero-plus plus-mid" aria-hidden="true">+</span>
+        <p class="home-eyebrow">GitIo 1.0 · Semester 1 — Tersedia</p>
+        <h2 class="home-title">GitIo</h2>
+        <p class="home-tagline">
+          <span class="home-jp" lang="ja">力と美のために</span>
+          <em>for the sake of power and beauty</em>
+        </p>
+        <dl class="home-specs">
+          <div>
+            <dt>Mata Kuliah</dt>
+            <dd><span id="home-stat-subjects">7</span> mata kuliah
+              <small>PAP, Analisis Algoritma, Bahasa Indonesia, IMK, Kewarganegaraan, Matematika Diskrit, Pancasila — dari folder Drive perkuliahan.</small>
+            </dd>
           </div>
-          <dl class="home-specs">
-            <div><dt>Mata Kuliah</dt><dd id="home-stat-subjects">7</dd></div>
-            <div><dt>Topik</dt><dd id="home-stat-topics">—</dd></div>
-            <div><dt>Animasi Algoritma</dt><dd id="home-stat-algos">—</dd></div>
-            <div><dt>Bahasa Kode</dt><dd>Pseudocode · Python · C++ · C</dd></div>
-          </dl>
+          <div>
+            <dt>Topik</dt>
+            <dd><span id="home-stat-topics">—</span> topik
+              <small>Modul bacaan per poin, lengkap dengan tombol animasi di setiap poin kunci.</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Animasi</dt>
+            <dd><span id="home-stat-algos">—</span> algoritma interaktif</dd>
+          </div>
+          <div>
+            <dt>Bahasa Kode</dt>
+            <dd>Pseudocode · Python · C++ · C</dd>
+          </div>
+        </dl>
+        <div class="home-cta">
+          <button id="home-cta-start" class="btn btn-primary" type="button">Mulai Belajar</button>
+          <button id="home-cta-algo" class="btn btn-secondary" type="button">Lihat Animasi</button>
         </div>
+        <p class="home-lead">
+          Materi kuliah semester 1 dalam satu tempat: modul bacaan dan visualisasi
+          algoritma yang tersinkron baris demi baris dengan kode Python, C++, dan C.
+        </p>
+      </div>
+
+      <div class="home-section">
+        <p class="home-section-head"><span><b>00</b> Cover</span><span>Showroom</span></p>
         <figure class="home-showroom">
-          <span class="home-circle" aria-hidden="true"></span>
-          <span class="home-plus plus-a" aria-hidden="true">+</span>
-          <span class="home-plus plus-b" aria-hidden="true">+</span>
           <img src="assets/ryoku-showroom.webp" alt="Tangkapan desktop Ryoku bertema matahari merah Amaterasu" />
           <figcaption>Showroom — tema Ryoku tersedia lewat pemilih tema di kanan atas</figcaption>
         </figure>
       </div>
 
       <div class="home-section">
-        <p class="home-section-head"><span>Indeks</span><span>Mata Kuliah</span></p>
+        <p class="home-section-head"><span><b>01</b> Indeks</span><span>Mata Kuliah</span></p>
         <div id="home-subjects" class="home-subjects"></div>
       </div>
 
       <div class="home-section">
-        <p class="home-section-head"><span>Animasi</span><span>Algoritma Interaktif</span></p>
+        <p class="home-section-head"><span><b>02</b> Animasi</span><span>Algoritma Interaktif</span></p>
         <div id="home-algos" class="home-algos"></div>
         <p class="home-footnote">Setiap animasi tersinkron dengan kode — tekan Play, geser timeline, atau ubah array sendiri.</p>
       </div>
@@ -241,7 +258,8 @@
         <h3>Sumber Materi</h3>
         <p class="lesson-source-name" id="lesson-source-name"></p>
         <p class="lesson-source-desc">File materi lengkap dari folder Google Drive perkuliahan.</p>
-        <a class="btn btn-primary lesson-source-link" id="lesson-source-link" href="#" target="_blank" rel="noopener">Buka di Google Drive ↗</a>
+        <button class="btn btn-primary lesson-preview-btn" id="lesson-preview-btn" type="button">👁 Pratinjau</button>
+        <a class="btn btn-secondary lesson-source-link" id="lesson-source-link" href="#" target="_blank" rel="noopener">Buka di Google Drive ↗</a>
       </div>
 
       <div class="lesson-note" id="lesson-note" hidden></div>
@@ -257,6 +275,23 @@
   <footer class="footer">
     <p>Materi Pembelajaran Perancangan Algoritma &amp; Pemrograman • Siap deploy ke GitHub Pages</p>
   </footer>
+
+  <div class="preview-overlay" id="drive-preview" hidden>
+    <div class="preview-dialog" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+      <div class="preview-head">
+        <div class="preview-head-text">
+          <span class="preview-kicker">Pratinjau — Google Drive</span>
+          <h3 id="preview-title">Materi</h3>
+        </div>
+        <div class="preview-actions">
+          <a class="btn btn-secondary preview-open" id="preview-open" href="#" target="_blank" rel="noopener">Buka di Drive ↗</a>
+          <button class="btn btn-primary preview-close" id="preview-close" type="button">✕ Tutup</button>
+        </div>
+      </div>
+      <iframe class="preview-frame" id="preview-frame" title="Pratinjau materi dari Google Drive" loading="lazy" allowfullscreen></iframe>
+      <p class="preview-note">Pratinjau dimuat langsung dari Google Drive. Jika file tidak muncul, tekan <strong>Buka di Drive</strong> di atas.</p>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

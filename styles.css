@@ -2003,29 +2003,53 @@ select:focus-visible {
 }
 
 .home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.85fr);
-  gap: 2.5rem;
-  align-items: center;
-  padding: 1.5rem 0 2.5rem;
-  border-bottom: 1px solid var(--border);
+  position: relative;
+  max-width: 720px;
+  padding: 1rem 0 2.6rem;
+}
+
+.home-hero-circle {
+  position: absolute;
+  top: 30px;
+  right: -180px;
+  width: 440px;
+  height: 440px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.home-hero-plus {
+  position: absolute;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.home-hero-plus.plus-tl {
+  left: -22px;
+  top: -6px;
+}
+
+.home-hero-plus.plus-mid {
+  right: -120px;
+  bottom: 120px;
 }
 
 .home-eyebrow {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-family: 'Space Mono', ui-monospace, monospace;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
   font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
 }
 
 .home-title {
   font-family: 'Fraunces', Georgia, serif;
-  font-size: clamp(3.8rem, 9vw, 7.5rem);
+  font-size: clamp(4.2rem, 10vw, 7rem);
   line-height: 0.95;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -2037,13 +2061,13 @@ select:focus-visible {
   align-items: baseline;
   flex-wrap: wrap;
   gap: 0.35rem 1rem;
-  margin: 0.9rem 0 1.1rem;
+  margin: 0.8rem 0 1.8rem;
 }
 
 .home-jp {
   font-family: 'Noto Sans JP', sans-serif;
-  font-size: 1.05rem;
-  letter-spacing: 0.18em;
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
   color: var(--text);
 }
 
@@ -2055,8 +2079,9 @@ select:focus-visible {
 }
 
 .home-lead {
-  max-width: 560px;
-  font-size: 1rem;
+  max-width: 520px;
+  margin-top: 1.4rem;
+  font-size: 0.98rem;
   line-height: 1.65;
   color: var(--text-muted);
 }
@@ -2065,37 +2090,55 @@ select:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 1.6rem;
+  margin-top: 1.4rem;
+}
+
+.home-cta .btn {
+  min-height: 49px;
+  padding: 0.7rem 1.4rem;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .home-specs {
-  margin-top: 2.2rem;
   border-top: 1px solid var(--border);
 }
 
 .home-specs > div {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 190px 1fr;
   align-items: baseline;
-  gap: 1rem;
-  padding: 0.65rem 0;
+  gap: 1.2rem;
+  padding: 0.85rem 0;
   border-bottom: 1px solid var(--border);
 }
 
 .home-specs dt {
-  font-family: 'Space Mono', ui-monospace, monospace;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
   font-size: 0.72rem;
-  letter-spacing: 0.12em;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .home-specs dd {
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 500;
   color: var(--text);
-  text-align: right;
+}
+
+.home-specs dd small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
 .home-showroom {
@@ -2106,47 +2149,21 @@ select:focus-visible {
 .home-showroom img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 400px;
+  object-fit: cover;
+  object-position: center 35%;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
 
 .home-showroom figcaption {
   margin-top: 0.6rem;
-  font-family: 'Space Mono', ui-monospace, monospace;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
   font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
-}
-
-.home-circle {
-  position: absolute;
-  top: -46px;
-  right: -30px;
-  width: 190px;
-  height: 190px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.home-plus {
-  position: absolute;
-  font-family: 'Space Mono', monospace;
-  font-size: 1.1rem;
-  color: var(--text-muted);
-  pointer-events: none;
-}
-
-.home-plus.plus-a {
-  left: -6px;
-  top: -22px;
-}
-
-.home-plus.plus-b {
-  right: -6px;
-  bottom: 34px;
 }
 
 .home-section {
@@ -2159,11 +2176,18 @@ select:focus-visible {
   gap: 1rem;
   padding-bottom: 0.7rem;
   border-bottom: 1px solid var(--border);
-  font-family: 'Space Mono', ui-monospace, monospace;
-  font-size: 0.72rem;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
+}
+
+.home-section-head b {
+  color: var(--primary);
+  font-weight: 600;
+  margin-right: 0.45rem;
 }
 
 .home-subjects {
@@ -2250,12 +2274,27 @@ select:focus-visible {
 }
 
 @media (max-width: 900px) {
-  .home-hero {
-    grid-template-columns: 1fr;
+  .home-hero-circle {
+    width: 280px;
+    height: 280px;
+    right: -120px;
+  }
+
+  .home-hero-plus.plus-mid {
+    right: -60px;
   }
 }
 
 @media (max-width: 560px) {
+  .home-specs > div {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+
+  .home-hero-circle {
+    display: none;
+  }
+
   .home-subject-row {
     grid-template-columns: 2.2rem 1fr 1.6rem;
   }
@@ -2291,8 +2330,16 @@ select:focus-visible {
   border-color: #2a251e;
 }
 
-:root[data-theme='ryoku'] .home-circle {
+:root[data-theme='ryoku'] .home-hero-circle {
   border-color: rgba(205, 196, 186, 0.22);
+}
+
+:root[data-theme='ryoku'] .home-hero {
+  border-bottom: 1px solid #2a251e;
+}
+
+:root[data-theme='ryoku'] .home-specs dd {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
 }
 
 :root[data-theme='ryoku'] .home-subject-row:hover {
@@ -2316,6 +2363,113 @@ select:focus-visible {
 :root[data-theme='ryoku'] .home-spec-dd,
 :root[data-theme='ryoku'] .home-specs dd {
   color: #e8dccb;
+}
+
+/* Google Drive preview popup */
+.lesson-preview-btn {
+  margin-right: 0.6rem;
+}
+
+body.preview-open {
+  overflow: hidden;
+}
+
+.preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.preview-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, 100%);
+  max-height: calc(100vh - 2.5rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.preview-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.preview-kicker {
+  display: block;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 0.25rem;
+}
+
+.preview-head h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.preview-actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.preview-frame {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 420px;
+  height: 68vh;
+  border: 0;
+  background: #fff;
+}
+
+.preview-note {
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+:root[data-theme='ryoku'] .preview-overlay {
+  background: rgba(0, 0, 0, 0.88);
+}
+
+:root[data-theme='ryoku'] .preview-dialog {
+  background: #050505;
+  border-color: #2a251e;
+  border-radius: 4px;
+}
+
+:root[data-theme='ryoku'] .preview-head,
+:root[data-theme='ryoku'] .preview-note {
+  border-color: #2a251e;
+}
+
+:root[data-theme='ryoku'] .preview-kicker {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  color: #ce5e32;
+}
+
+:root[data-theme='ryoku'] .preview-actions .btn {
+  border-radius: 3px;
 }
 
 /* Reduced motion */
