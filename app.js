@@ -35,13 +35,30 @@ const CODE_SNIPPETS = {
     '      }',
     '    } if (!swapped) break;',
     '}'
+  ],
+  c: [
+    'void bubbleSort(int arr[], int n) {',
+    '  for (int i = 0; i < n - 1; i++) {',
+    '    int swapped = 0;',
+    '    for (int j = 0; j < n - i - 1; j++) {',
+    '      if (arr[j] > arr[j + 1]) {',
+    '        int temp = arr[j];',
+    '        arr[j] = arr[j + 1];',
+    '        arr[j + 1] = temp;',
+    '        swapped = 1;',
+    '      }',
+    '    }',
+    '    if (!swapped) break;',
+    '  }',
+    '}'
   ]
 };
 
 const KEYWORDS = {
   pseudo: new Set(['procedure', 'if', 'then', 'for', 'to', 'downto', 'swap', 'return', 'not', 'false', 'true', 'and', 'or']),
   python: new Set(['def', 'for', 'in', 'range', 'if', 'else', 'elif', 'return', 'True', 'False', 'None', 'not', 'and', 'or', 'len', 'break', 'while']),
-  cpp: new Set(['void', 'int', 'bool', 'char', 'float', 'double', 'for', 'if', 'else', 'switch', 'case', 'return', 'break', 'continue', 'swap', 'const', 'vector', 'string', 'true', 'false'])
+  cpp: new Set(['void', 'int', 'bool', 'char', 'float', 'double', 'for', 'if', 'else', 'switch', 'case', 'return', 'break', 'continue', 'swap', 'const', 'vector', 'string', 'true', 'false']),
+  c: new Set(['auto', 'break', 'case', 'char', 'const', 'continue', 'default', 'do', 'double', 'else', 'enum', 'extern', 'float', 'for', 'goto', 'if', 'inline', 'int', 'long', 'register', 'restrict', 'return', 'short', 'signed', 'sizeof', 'static', 'struct', 'switch', 'typedef', 'union', 'unsigned', 'void', 'volatile', 'while', '_Bool', '_Complex', '_Imaginary', '_Alignas', '_Alignof', '_Atomic', '_Generic', '_Noreturn', '_Static_assert', '_Thread_local', 'NULL', 'true', 'false', 'size_t'])
 };
 
 const state = {
