@@ -44,13 +44,60 @@
 
   <div class="layout">
     <aside class="sidebar" aria-label="Menu materi">
+      <button id="nav-home" class="nav-home-btn active" type="button">⌂ Beranda</button>
       <div class="subject-head">Mata Kuliah</div>
       <div id="subject-list" class="subject-list"></div>
       <nav id="side-menu" class="side-menu"></nav>
     </aside>
 
   <main class="container">
-    <section class="intro-bar" id="player-intro">
+    <section id="view-home" class="home-view">
+      <div class="home-hero">
+        <div class="home-hero-text">
+          <p class="home-eyebrow"><span>GitIo — Situs Pembelajaran</span><span>力と美のために</span></p>
+          <h2 class="home-title">GitIo</h2>
+          <p class="home-tagline">
+            <span class="home-jp" lang="ja">力と美のために</span>
+            <em>for the sake of power and beauty</em>
+          </p>
+          <p class="home-lead">
+            Materi kuliah semester 1 dalam satu tempat: tujuh mata kuliah, modul bacaan
+            per poin dengan animasi kode, dan visualisasi algoritma interaktif yang
+            tersinkron baris demi baris dengan Pseudocode, Python, C++, dan C.
+          </p>
+          <div class="home-cta">
+            <button id="home-cta-start" class="btn btn-primary" type="button">Mulai Belajar →</button>
+            <button id="home-cta-algo" class="btn btn-secondary" type="button">Lihat Animasi Algoritma</button>
+          </div>
+          <dl class="home-specs">
+            <div><dt>Mata Kuliah</dt><dd id="home-stat-subjects">7</dd></div>
+            <div><dt>Topik</dt><dd id="home-stat-topics">—</dd></div>
+            <div><dt>Animasi Algoritma</dt><dd id="home-stat-algos">—</dd></div>
+            <div><dt>Bahasa Kode</dt><dd>Pseudocode · Python · C++ · C</dd></div>
+          </dl>
+        </div>
+        <figure class="home-showroom">
+          <span class="home-circle" aria-hidden="true"></span>
+          <span class="home-plus plus-a" aria-hidden="true">+</span>
+          <span class="home-plus plus-b" aria-hidden="true">+</span>
+          <img src="assets/ryoku-showroom.webp" alt="Tangkapan desktop Ryoku bertema matahari merah Amaterasu" />
+          <figcaption>Showroom — tema Ryoku tersedia lewat pemilih tema di kanan atas</figcaption>
+        </figure>
+      </div>
+
+      <div class="home-section">
+        <p class="home-section-head"><span>Indeks</span><span>Mata Kuliah</span></p>
+        <div id="home-subjects" class="home-subjects"></div>
+      </div>
+
+      <div class="home-section">
+        <p class="home-section-head"><span>Animasi</span><span>Algoritma Interaktif</span></p>
+        <div id="home-algos" class="home-algos"></div>
+        <p class="home-footnote">Setiap animasi tersinkron dengan kode — tekan Play, geser timeline, atau ubah array sendiri.</p>
+      </div>
+    </section>
+
+    <section class="intro-bar" id="player-intro" hidden>
       <div>
         <span class="tag" id="module-tag">Modul 01 • Sorting</span>
         <h2 id="module-title">Bubble Sort</h2>
@@ -74,7 +121,7 @@
       </div>
     </section>
 
-    <section class="workspace-grid" id="player-workspace">
+    <section class="workspace-grid" id="player-workspace" hidden>
       <!-- Video-like Animation Player -->
       <div class="player-card">
         <div class="player-header">

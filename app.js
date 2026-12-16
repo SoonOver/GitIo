@@ -2460,7 +2460,14 @@ const els = {
   lessonSourceCard: document.getElementById('lesson-source-card'),
   lessonSourceName: document.getElementById('lesson-source-name'),
   lessonSourceLink: document.getElementById('lesson-source-link'),
-  themeSelect: document.getElementById('theme-select')
+  themeSelect: document.getElementById('theme-select'),
+  homeView: document.getElementById('view-home'),
+  navHome: document.getElementById('nav-home'),
+  homeSubjects: document.getElementById('home-subjects'),
+  homeAlgos: document.getElementById('home-algos'),
+  homeStatSubjects: document.getElementById('home-stat-subjects'),
+  homeStatTopics: document.getElementById('home-stat-topics'),
+  homeStatAlgos: document.getElementById('home-stat-algos')
 };
 
 function applyTheme(theme) {
@@ -3262,11 +3269,82 @@ function togglePointAnim(pointIdx, pointText, li, btn, panel, ls) {
   playAnim();
 }
 
+function subjectTopicCount(s) {
+  return s.menu.reduce((n, g) => n + g.items.length, 0);
+}
+
+function openAlgoTopic(id) {
+  if (currentSubject !== 'pap') setSubject('pap');
+  showTopic(id);
+}
+
+function renderHome() {
+  if (!els.homeSubjects) return;
+  els.homeSubjects.innerHTML = '';
+  SUBJECTS.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'home-subject-row';
+    const num = document.createElement('span');
+    num.className = 'home-subject-num';
+    num.textContent = String(i + 1).padStart(2, '0');
+    const name = document.createElement('span');
+    name.className = 'home-subject-name';
+    name.textContent = s.label;
+    const count = document.createElement('span');
+    count.className = 'home-subject-count';
+    count.textContent = `${subjectTopicCount(s)} topik`;
+    const arrow = document.createElement('span');
+    arrow.className = 'home-subject-arrow';
+    arrow.textContent = '→';
+    arrow.setAttribute('aria-hidden', 'true');
+    btn.appendChild(num);
+    btn.appendChild(name);
+    btn.appendChild(count);
+    btn.appendChild(arrow);
+    btn.addEventListener('click', () => setSubject(s.id));
+    els.homeSubjects.appendChild(btn);
+  });
+
+  const pap = SUBJECTS.find((s) => s.id === 'pap');
+  const algos = pap.menu.flatMap((g) => g.items).filter((it) => it.algo);
+  if (els.homeAlgos) {
+    els.homeAlgos.innerHTML = '';
+    algos.forEach((it) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'home-algo-chip';
+      chip.textContent = it.label;
+      chip.addEventListener('click', () => openAlgoTopic(it.id));
+      els.homeAlgos.appendChild(chip);
+    });
+  }
+  const totalTopics = SUBJECTS.reduce((n, s) => n + subjectTopicCount(s), 0);
+  if (els.homeStatSubjects) els.homeStatSubjects.textContent = String(SUBJECTS.length);
+  if (els.homeStatTopics) els.homeStatTopics.textContent = String(totalTopics);
+  if (els.homeStatAlgos) els.homeStatAlgos.textContent = String(algos.length);
+}
+
+function showHome() {
+  pause();
+  closeAnim();
+  if (els.homeView) els.homeView.hidden = false;
+  if (els.playerIntro) els.playerIntro.hidden = true;
+  if (els.playerWorkspace) els.playerWorkspace.hidden = true;
+  if (els.lessonView) els.lessonView.hidden = true;
+  if (els.navHome) els.navHome.classList.add('active');
+  els.sideMenu.querySelectorAll('.menu-item').forEach((btn) => btn.classList.remove('active'));
+  document.title = 'GitIo — Beranda';
+  window.scrollTo(0, 0);
+}
+
 function showTopic(id) {
   closeAnim();
   const flat = flatMenu();
   const item = flat.find((it) => it.id === id);
   if (!item) return;
+  if (els.homeView) els.homeView.hidden = true;
+  if (els.navHome) els.navHome.classList.remove('active');
   currentTopic = id;
   els.sideMenu.querySelectorAll('.menu-item').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.topic === id);
@@ -3453,6 +3531,7 @@ els.codeTabs.forEach((tab) => {
 
 document.addEventListener('keydown', (e) => {
   if (document.activeElement === els.customArray) return;
+  if (els.homeView && !els.homeView.hidden) return;
   if (e.code === 'Space') {
     e.preventDefault();
     togglePlay();
@@ -3475,11 +3554,22 @@ document.addEventListener('keydown', (e) => {
 if (els.themeSelect) {
   els.themeSelect.addEventListener('change', (e) => applyTheme(e.target.value));
 }
+if (els.navHome) els.navHome.addEventListener('click', showHome);
+const homeCtaStart = document.getElementById('home-cta-start');
+if (homeCtaStart) {
+  homeCtaStart.addEventListener('click', () => {
+    const first = flatMenu()[0];
+    if (first) showTopic(first.id);
+  });
+}
+const homeCtaAlgo = document.getElementById('home-cta-algo');
+if (homeCtaAlgo) homeCtaAlgo.addEventListener('click', () => openAlgoTopic('bubble'));
 
 // Initialize
 applyTheme(document.documentElement && document.documentElement.dataset.theme ? document.documentElement.dataset.theme : 'default');
 renderSubjects();
 renderMenu();
+renderHome();
 setModule('bubble');
 loadArray(DEFAULT_ARRAY);
-showTopic('bubble');
+showHome();
