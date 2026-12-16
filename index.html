@@ -301,11 +301,12 @@
           <button class="btn btn-primary preview-close" id="preview-close" type="button">✕ Tutup</button>
         </div>
       </div>
-      <a class="preview-thumb-link" id="preview-full" href="#" target="_blank" rel="noopener" title="Buka pratinjau penuh di tab baru">
-        <img class="preview-thumb" id="preview-thumb" alt="" loading="lazy" referrerpolicy="no-referrer" />
-        <span class="preview-thumb-hint">Halaman pertama file — klik untuk pratinjau penuh di tab baru ↗</span>
-      </a>
-      <p class="preview-note">Gambar pratinjau dimuat langsung dari Google Drive. Pratinjau penuh selalu terbuka di tab baru, halaman ini tidak ikut berpindah.</p>
+      <div class="preview-frame-wrap">
+        <iframe class="preview-frame" id="preview-frame" title="Isi lengkap file dari Google Drive" allowfullscreen></iframe>
+        <span class="preview-loading" id="preview-loading">Memuat pratinjau lengkap dari Google Drive… bisa agak lama.</span>
+        <span class="preview-blocker" aria-hidden="true"></span>
+      </div>
+      <p class="preview-note">Baca seluruh isi file langsung di sini — geser/gulir halaman di dalam pratinjau. Tombol <strong>Buka di Drive</strong> hanya untuk membuka file aslinya di tab baru.</p>
     </div>
   </div>
 
