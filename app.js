@@ -2461,6 +2461,7 @@ const els = {
   lessonSourceName: document.getElementById('lesson-source-name'),
   lessonSourceLink: document.getElementById('lesson-source-link'),
   themeSelect: document.getElementById('theme-select'),
+  sidebarToggle: document.getElementById('sidebar-toggle'),
   homeView: document.getElementById('view-home'),
   navHome: document.getElementById('nav-home'),
   homeSubjects: document.getElementById('home-subjects'),
@@ -3629,6 +3630,23 @@ document.addEventListener('keydown', (e) => {
 
 if (els.themeSelect) {
   els.themeSelect.addEventListener('change', (e) => applyTheme(e.target.value));
+}
+function setSidebar(open) {
+  if (document.documentElement) document.documentElement.dataset.sidebar = open ? 'open' : 'closed';
+  if (els.sidebarToggle) {
+    els.sidebarToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    els.sidebarToggle.setAttribute('aria-label', open ? 'Tutup sidebar' : 'Buka sidebar');
+  }
+  try {
+    localStorage.setItem('pap-sidebar', open ? 'open' : 'closed');
+  } catch (e) { /* penyimpanan tidak tersedia */ }
+}
+if (els.sidebarToggle) {
+  els.sidebarToggle.addEventListener('click', () => {
+    const closed = document.documentElement && document.documentElement.dataset.sidebar === 'closed';
+    setSidebar(closed);
+  });
+  setSidebar(!(document.documentElement && document.documentElement.dataset.sidebar === 'closed'));
 }
 if (els.navHome) els.navHome.addEventListener('click', showHome);
 const homeCtaStart = document.getElementById('home-cta-start');

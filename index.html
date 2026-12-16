@@ -10,6 +10,8 @@
     try {
       var savedTheme = localStorage.getItem('pap-theme');
       if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+      var savedSidebar = localStorage.getItem('pap-sidebar');
+      if (savedSidebar === 'closed') document.documentElement.dataset.sidebar = 'closed';
     } catch (e) { /* tema default dipakai */ }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,6 +26,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
+      <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Tutup sidebar" aria-expanded="true" title="Tutup/buka sidebar">☰</button>
       <div class="brand">
         <span class="brand-badge">PAP</span>
         <div>
@@ -60,15 +63,6 @@
             <div class="home-rail-group">
               <span class="home-rail-label">Mata Kuliah</span>
               <div class="home-rail-btns" id="home-rail-subjects"></div>
-            </div>
-            <span class="home-rail-div" aria-hidden="true"></span>
-            <div class="home-rail-group">
-              <span class="home-rail-label">Tema</span>
-              <div class="home-rail-btns">
-                <button type="button" data-home-theme="default">Default</button>
-                <button type="button" data-home-theme="ryoku">Ryoku</button>
-                <button type="button" data-home-theme="light">Terang</button>
-              </div>
             </div>
           </div>
           <p class="home-eyebrow"><img src="assets/ryoku-mark.svg" alt="" /> GitIo — Situs Pembelajaran · Semester 1</p>
@@ -115,9 +109,9 @@
 
       <div class="home-section">
         <p class="home-section-head"><span><b>00</b> Cover</span><span>Showroom</span></p>
-        <figure class="home-showroom">
-          <img src="assets/ryoku-showroom.webp" alt="Tangkapan desktop Ryoku bertema matahari merah Amaterasu" />
-          <figcaption>Showroom — tema Ryoku tersedia lewat pemilih tema di kanan atas</figcaption>
+        <figure class="home-showroom home-cover">
+          <img src="assets/cover-ansi.png" alt="Cover ANSI berwarna: karakter anime berambut perak dengan tangan terlipat di bawah dagu, digambar sebagai blok terminal ANSI" />
+          <figcaption>Cover — ANSI berwarna, digambar sebagai blok terminal ▀▄█ dan diperkecil rapi saat ditampilkan</figcaption>
         </figure>
       </div>
 
