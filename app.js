@@ -39,7 +39,16 @@ const CODE_SNIPPETS = {
     '}'
   ],
   c: [
-    'void bubbleSort(int arr[], int n) {',
+    '#include <stdio.h>',
+    'int main() {',
+    '  int n;',
+    '  printf("Jumlah data: ");',
+    '  scanf("%d", &n);',
+    '  int arr[100];',
+    '  printf("Data:\\n");',
+    '  for (int i = 0; i < n; i++) {',
+    '    scanf("%d", &arr[i]);',
+    '  }',
     '  for (int i = 0; i < n - 1; i++) {',
     '    int swapped = 0;',
     '    for (int j = 0; j < n - i - 1; j++) {',
@@ -52,6 +61,12 @@ const CODE_SNIPPETS = {
     '    }',
     '    if (!swapped) break;',
     '  }',
+    '  printf("Terurut: ");',
+    '  for (int i = 0; i < n; i++) {',
+    '    printf("%d ", arr[i]);',
+    '  }',
+    '  printf("\\n");',
+    '  return 0;',
     '}'
   ]
 };
@@ -60,7 +75,7 @@ const KEYWORDS = {
   pseudo: new Set(['procedure', 'if', 'then', 'for', 'to', 'downto', 'swap', 'return', 'not', 'false', 'true', 'and', 'or']),
   python: new Set(['def', 'for', 'in', 'range', 'if', 'else', 'elif', 'return', 'True', 'False', 'None', 'not', 'and', 'or', 'len', 'break', 'while']),
   cpp: new Set(['void', 'int', 'bool', 'char', 'float', 'double', 'for', 'if', 'else', 'switch', 'case', 'return', 'break', 'continue', 'swap', 'const', 'vector', 'string', 'true', 'false']),
-  c: new Set(['auto', 'break', 'case', 'char', 'const', 'continue', 'default', 'do', 'double', 'else', 'enum', 'extern', 'float', 'for', 'goto', 'if', 'inline', 'int', 'long', 'register', 'restrict', 'return', 'short', 'signed', 'sizeof', 'static', 'struct', 'switch', 'typedef', 'union', 'unsigned', 'void', 'volatile', 'while', '_Bool', '_Complex', '_Imaginary', '_Alignas', '_Alignof', '_Atomic', '_Generic', '_Noreturn', '_Static_assert', '_Thread_local', 'NULL', 'true', 'false', 'size_t'])
+  c: new Set(['auto', 'break', 'case', 'char', 'const', 'continue', 'default', 'do', 'double', 'else', 'enum', 'extern', 'float', 'for', 'goto', 'if', 'inline', 'int', 'long', 'register', 'restrict', 'return', 'short', 'signed', 'sizeof', 'static', 'struct', 'switch', 'typedef', 'union', 'unsigned', 'void', 'volatile', 'while', '_Bool', '_Complex', '_Imaginary', '_Alignas', '_Alignof', '_Atomic', '_Generic', '_Noreturn', '_Static_assert', '_Thread_local', 'NULL', 'true', 'false', 'size_t', 'printf', 'scanf'])
 };
 
 // Indeks baris 0-based (baris pertama = 0), sesuai posisi child di panel kode.
@@ -69,7 +84,7 @@ const LINE = {
   pseudo: { start: 0, passStart: 2, comp: 5, swap: [6, 7], passEnd: 8, done: 9 },
   python: { start: 0, passStart: 2, comp: 5, swap: [6, 7], passEnd: 8, done: 9 },
   cpp: { start: 0, passStart: 2, comp: 5, swap: [6, 7], passEnd: 10, done: 12 },
-  c: { start: 0, passStart: 1, comp: 4, swap: [5, 6, 7, 8], passEnd: 11, done: 13 }
+  c: { start: 1, passStart: 10, comp: 13, swap: [14, 15, 16, 17], passEnd: 20, done: 27 }
 };
 
 function activeLinesFor(kind, lang) {
