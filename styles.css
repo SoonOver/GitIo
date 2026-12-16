@@ -2710,6 +2710,35 @@ body.preview-open {
   }
 }
 
+/* Site-wide background: manga collage artwork, darkened per theme */
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(7, 10, 17, 0.93), rgba(7, 10, 17, 0.97)),
+    linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    url('assets/cover-manga.jpg');
+  background-size: auto, 44px 44px, 44px 44px, cover;
+  background-position: center, center, center, center 30%;
+  background-attachment: fixed;
+}
+
+:root[data-theme='light'] body {
+  background-image:
+    linear-gradient(rgba(245, 242, 236, 0.94), rgba(245, 242, 236, 0.97)),
+    url('assets/cover-manga.jpg');
+  background-size: auto, cover;
+  background-position: center, center 30%;
+}
+
+:root[data-theme='ryoku'] body {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.95)),
+    url('assets/cover-manga.jpg');
+  background-size: auto, cover;
+  background-position: center, center 30%;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
