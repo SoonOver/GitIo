@@ -12,6 +12,7 @@
       if (savedTheme) document.documentElement.dataset.theme = savedTheme;
       var savedSidebar = localStorage.getItem('pap-sidebar');
       if (savedSidebar === 'closed') document.documentElement.dataset.sidebar = 'closed';
+      if (window.matchMedia('(max-width: 900px)').matches) document.documentElement.dataset.sidebar = 'closed';
     } catch (e) { /* tema default dipakai */ }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,8 +46,11 @@
     </div>
   </header>
 
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
   <div class="layout">
     <aside class="sidebar" aria-label="Menu materi">
+      <button id="sidebar-close" class="sidebar-close btn btn-secondary" type="button">✕ Tutup menu</button>
       <button id="nav-home" class="nav-home-btn active" type="button">⌂ Beranda</button>
       <div class="subject-head">Mata Kuliah</div>
       <div id="subject-list" class="subject-list"></div>
@@ -288,6 +292,12 @@
   <footer class="footer">
     <p>SoonOver | Soon All Will Be Over</p>
   </footer>
+
+  <nav class="mobile-nav" aria-label="Navigasi mobile">
+    <button id="mnav-home" class="mnav-btn" type="button"><span class="mnav-icon" aria-hidden="true">⌂</span><span>Beranda</span></button>
+    <button id="mnav-menu" class="mnav-btn" type="button" aria-expanded="true" aria-label="Buka menu materi"><span class="mnav-icon" aria-hidden="true">☰</span><span>Menu</span></button>
+    <button id="mnav-algo" class="mnav-btn" type="button"><span class="mnav-icon" aria-hidden="true">▶</span><span>Animasi</span></button>
+  </nav>
 
   <div class="preview-overlay" id="drive-preview" hidden>
     <div class="preview-dialog" role="dialog" aria-modal="true" aria-labelledby="preview-title">

@@ -4280,6 +4280,7 @@ function showHome() {
 function showTopic(id) {
   closeDrivePreview();
   closeAnim();
+  closeSidebarOnMobile();
   const flat = flatMenu();
   const item = flat.find((it) => it.id === id);
   if (!item) return;
@@ -4503,23 +4504,45 @@ document.addEventListener('keydown', (e) => {
 if (els.themeSelect) {
   els.themeSelect.addEventListener('change', (e) => applyTheme(e.target.value));
 }
-function setSidebar(open) {
+function setSidebar(open, persist = true) {
   if (document.documentElement) document.documentElement.dataset.sidebar = open ? 'open' : 'closed';
   if (els.sidebarToggle) {
     els.sidebarToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     els.sidebarToggle.setAttribute('aria-label', open ? 'Tutup sidebar' : 'Buka sidebar');
   }
+  const mnavMenu = document.getElementById('mnav-menu');
+  if (mnavMenu) {
+    mnavMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mnavMenu.setAttribute('aria-label', open ? 'Tutup menu materi' : 'Buka menu materi');
+    mnavMenu.classList.toggle('active', open);
+  }
+  if (!persist) return;
   try {
     localStorage.setItem('pap-sidebar', open ? 'open' : 'closed');
   } catch (e) { /* penyimpanan tidak tersedia */ }
 }
-if (els.sidebarToggle) {
-  els.sidebarToggle.addEventListener('click', () => {
-    const closed = document.documentElement && document.documentElement.dataset.sidebar === 'closed';
-    setSidebar(closed);
-  });
-  setSidebar(!(document.documentElement && document.documentElement.dataset.sidebar === 'closed'));
+function toggleSidebar() {
+  const closed = document.documentElement && document.documentElement.dataset.sidebar === 'closed';
+  setSidebar(closed);
 }
+function closeSidebarOnMobile() {
+  if (window.innerWidth <= 900) setSidebar(false, false);
+}
+if (els.sidebarToggle) {
+  els.sidebarToggle.addEventListener('click', toggleSidebar);
+  const startOpen = !(document.documentElement && document.documentElement.dataset.sidebar === 'closed');
+  setSidebar(window.innerWidth <= 900 ? false : startOpen, window.innerWidth > 900);
+}
+const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', () => setSidebar(false, false));
+const sidebarCloseBtn = document.getElementById('sidebar-close');
+if (sidebarCloseBtn) sidebarCloseBtn.addEventListener('click', () => setSidebar(false, false));
+const mnavHome = document.getElementById('mnav-home');
+if (mnavHome) mnavHome.addEventListener('click', () => { closeSidebarOnMobile(); showHome(); });
+const mnavMenuBtn = document.getElementById('mnav-menu');
+if (mnavMenuBtn) mnavMenuBtn.addEventListener('click', toggleSidebar);
+const mnavAlgo = document.getElementById('mnav-algo');
+if (mnavAlgo) mnavAlgo.addEventListener('click', () => { closeSidebarOnMobile(); openAlgoTopic('bubble'); });
 if (els.navHome) els.navHome.addEventListener('click', showHome);
 const homeCtaStart = document.getElementById('home-cta-start');
 if (homeCtaStart) {
